@@ -3,15 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="午夜天文钟楼：星轨遗书 — 暖调绘本风单文件密室逃脱。六道环环相扣的谜题、每局随机答案、联动三环终局机关，离线可玩。">
+<meta name="description" content="午夜天文钟楼：星轨遗书 — 暖调绘本风单文件密室逃脱。三间房、六道环环相扣的机关、每局随机答案、联动三环终局，离线可玩，静音可通关。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a3326'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23f3e6cb'/%3E%3Cpath d='M32 15l4 13 13 4-13 4-4 13-4-13-13-4 13-4z' fill='%23d98f2b'/%3E%3C/svg%3E">
 <title>午夜天文钟楼：星轨遗书</title>
 <style>
+/* 暖调绘本黄昏风：奶油羊皮纸 / 胡桃木 / 琥珀铜 / 湖蓝 / 酒红。
+   拒绝纯黑底+细金线+荧光青；暖色主导、柔和描边、按钮有实体厚度。 */
 :root{
-  --dusk:#241d2a; --wood:#4a3326; --wood2:#6b4c39; --wood3:#2f221b;
-  --paper:#f3e6cb; --paper2:#fbf4e4; --aged:#e5d2ae; --ink:#2a1d14; --ink2:#5c4635;
-  --teal:#2b7a7e; --teal2:#49a5a9; --amber:#d98f2b; --amber2:#f2b755;
-  --red:#b8444b; --violet:#78559a; --line:#8a6a45;
+  --wood:#4a3326; --wood2:#6b4c39; --wood3:#2f221b;
+  --paper:#f3e6cb; --paper2:#fbf4e4; --aged:#e5d2ae;
+  --ink:#2a1d14; --ink2:#5c4635; --ink3:#846b55;
+  --teal:#2b7a7e; --teal2:#49a5a9; --teal-deep:#164447;
+  --amber:#d98f2b; --amber2:#f2b755; --brass:#b98234;
+  --red:#b8444b; --wine:#7a3040; --violet:#78559a; --line:#8a6a45;
   --serif:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
   --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
@@ -19,190 +23,280 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{font-family:var(--sans);color:var(--paper2);user-select:none;
-  background:radial-gradient(ellipse 90% 60% at 50% 0%,#3d3145 0%,#261f2b 58%,#17121c 100%)}
+  background:radial-gradient(ellipse 95% 62% at 50% 0%,#463750 0%,#2b2233 55%,#18121e 100%);
+  -webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--amber2);outline-offset:2px}
-#stars{position:fixed;inset:0;pointer-events:none;opacity:.5}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:rgba(185,130,52,.55);border-radius:99px}
+#stars{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0}
 #app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
 .screen{display:none;flex:1;min-height:0;flex-direction:column}
 .screen.on{display:flex}
-.btn{min-height:44px;padding:9px 20px;border-radius:11px;border:2px solid var(--line);
-  background:linear-gradient(#fbf4e4,#ecd9b4);color:var(--ink);font-weight:700;font-size:15px;
-  box-shadow:0 3px 0 #7a5a35,0 6px 14px rgba(0,0,0,.35);transition:transform .15s var(--ease),box-shadow .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5a35}
-.btn.primary{background:linear-gradient(#f7c96b,#e09a2e);border-color:#9c6414;color:#3a2405;font-size:17px;padding:12px 34px}
+.btn{position:relative;min-height:44px;padding:9px 20px;border-radius:11px;border:2px solid #8a6440;
+  color:var(--ink);font-weight:700;font-size:15px;letter-spacing:.03em;
+  background:linear-gradient(180deg,#faf2e1,#ead8b8);
+  box-shadow:0 3px 0 #704e32,0 6px 14px rgba(20,12,8,.3);
+  transition:transform .15s var(--ease),box-shadow .15s,background .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover:not(:disabled){transform:translateY(-2px);background:linear-gradient(180deg,#fffaf0,#f1e1c4);
+  box-shadow:0 5px 0 #5c3d22,0 10px 18px rgba(20,12,8,.32)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #704e32}
+.btn.primary{background:linear-gradient(180deg,#f8d07c,#e09a2e);border-color:#9c6414;color:#3a2405;
+  font-size:17px;padding:12px 34px;box-shadow:0 4px 0 #8a5a10,0 10px 22px rgba(20,12,8,.35)}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#ffe09a,#eda83a)}
 .btn.small{min-height:38px;padding:6px 13px;font-size:13px;border-radius:9px}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-@keyframes pulseGlow{0%,100%{box-shadow:0 3px 0 #7a5a35,0 0 0 0 rgba(242,183,85,0)}50%{box-shadow:0 3px 0 #7a5a35,0 0 0 7px rgba(242,183,85,.45)}}
-.btn.pulse{animation:pulseGlow 1.4s ease-in-out infinite}
-#screen-menu{align-items:center;justify-content:center;padding:18px;overflow:auto}
-.menu-card{width:min(680px,100%);text-align:center;padding:30px 34px 26px;border-radius:22px;color:var(--ink);
-  background:linear-gradient(160deg,var(--paper2),var(--paper) 55%,var(--aged));
-  border:3px solid var(--wood);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 6px rgba(255,255,255,.35);position:relative}
-.menu-card::before{content:"";position:absolute;inset:10px;border:2px dashed rgba(138,106,69,.55);border-radius:15px;pointer-events:none}
-.emblem{width:104px;height:104px;margin:0 auto 8px}
+@keyframes pulseGlow{0%,100%{box-shadow:0 3px 0 #704e32,0 0 0 0 rgba(242,183,85,0)}
+  50%{box-shadow:0 3px 0 #704e32,0 0 0 8px rgba(242,183,85,.5)}}
+.btn.pulse{animation:pulseGlow 1.35s ease-in-out infinite}
+#screen-menu{align-items:center;justify-content:center;padding:16px;overflow:auto}
+.menu-card{width:min(720px,100%);text-align:center;padding:24px 36px 20px;border-radius:24px;color:var(--ink);
+  background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(255,233,176,.65),transparent 70%),
+    linear-gradient(160deg,var(--paper2),var(--paper) 55%,var(--aged));
+  border:3px solid var(--wood);position:relative;
+  box-shadow:0 26px 64px rgba(0,0,0,.6),inset 0 0 0 6px rgba(255,255,255,.35),inset 0 -18px 34px rgba(138,106,69,.25)}
+.menu-card::before{content:"";position:absolute;inset:10px;border:2px dashed rgba(138,106,69,.55);
+  border-radius:16px;pointer-events:none}
+.menu-card::after{content:"";position:absolute;inset:16px;border:1px solid rgba(138,106,69,.3);
+  border-radius:12px;pointer-events:none}
+.emblem{width:130px;height:130px;margin:0 auto 2px;filter:drop-shadow(0 8px 14px rgba(58,38,23,.35))}
 .emblem svg{width:100%;height:100%;overflow:visible}
-.spin-slow{transform-origin:50% 50%;animation:spin 26s linear infinite}
-.spin-rev{transform-origin:50% 50%;animation:spinR 34s linear infinite}
+.spin-slow{transform-origin:50% 50%;animation:spin 30s linear infinite}
+.spin-rev{transform-origin:50% 50%;animation:spinR 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes spinR{to{transform:rotate(-360deg)}}
-h1{font-family:var(--serif);font-size:clamp(30px,6vw,46px);letter-spacing:.06em;line-height:1.15;color:#3a2617}
-.subtitle{font-family:var(--serif);font-size:clamp(15px,3vw,19px);color:var(--teal);letter-spacing:.42em;margin:6px 0 12px;text-indent:.42em}
-.story{font-size:15px;line-height:1.75;color:var(--ink2);max-width:520px;margin:0 auto 16px}
-.diff-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
-.diff{min-width:128px;padding:10px 14px;border-radius:13px;border:2px solid var(--line);text-align:center;
-  background:rgba(255,255,255,.45);color:var(--ink);transition:all .18s var(--ease)}
-.diff b{display:block;font-family:var(--serif);font-size:17px}
+h1{font-family:var(--serif);font-size:clamp(32px,6.4vw,50px);letter-spacing:.07em;line-height:1.14;
+  color:#3a2617;text-shadow:0 2px 0 rgba(255,250,240,.8)}
+.subtitle{font-family:var(--serif);font-size:clamp(15px,3vw,20px);color:var(--teal-deep);
+  letter-spacing:.5em;margin:7px 0 11px;text-indent:.5em;font-weight:700}
+.story{font-size:15px;line-height:1.8;color:var(--ink2);max-width:540px;margin:0 auto 14px}
+.story b{color:var(--wine)}
+.diff-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.diff{min-width:136px;padding:10px 14px;border-radius:13px;border:2px solid var(--line);text-align:center;
+  background:rgba(255,255,255,.45);color:var(--ink);transition:all .18s var(--ease);
+  box-shadow:0 3px 0 rgba(122,90,53,.55)}
+.diff b{display:block;font-family:var(--serif);font-size:18px}
 .diff span{font-size:12px;color:var(--ink2)}
-.diff.sel{background:linear-gradient(#f7c96b,#eec27a);border-color:#9c6414;box-shadow:0 4px 0 #9c6414;transform:translateY(-2px)}
+.diff:hover{transform:translateY(-2px)}
+.diff.sel{background:linear-gradient(180deg,#f8d07c,#eec27a);border-color:#9c6414;
+  box-shadow:0 5px 0 #9c6414,0 10px 18px rgba(58,38,23,.3);transform:translateY(-3px)}
 .menu-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
-.best-line{margin-top:14px;font-size:13px;color:var(--ink2);min-height:18px}
-.keys-hint{margin-top:8px;font-size:12px;color:#846b55}
-#hud{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;
-  background:linear-gradient(#5a4030,#3c2a20);border-bottom:3px solid var(--wood3);
-  box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:5}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;
-  background:linear-gradient(#fbf4e4,#ecd9b4);color:var(--ink);font-weight:700;font-size:14px;
-  border:2px solid var(--line);white-space:nowrap}
-.pill.warn{background:linear-gradient(#f6c1a8,#e88f6d);color:#5a1d10}
-#objective{flex:1;min-width:180px;text-align:center;font-family:var(--serif);font-size:15px;color:var(--paper);
-  text-shadow:0 1px 3px rgba(0,0,0,.6);line-height:1.35}
-.hud-btn{min-width:42px;height:42px;padding:0 12px;border-radius:11px;border:2px solid rgba(243,230,203,.5);
-  background:rgba(251,244,228,.14);color:var(--paper);font-size:14px;font-weight:700}
-.hud-btn:hover{background:rgba(251,244,228,.26)}
+.menu-tools{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;
+  margin-top:13px;font-size:13px;color:var(--ink2)}
+.menu-tools input[type=range]{width:120px;accent-color:var(--amber)}
+.best-grid{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.best-cell{min-width:118px;padding:7px 12px;border-radius:11px;border:1.5px dashed rgba(138,106,69,.6);
+  background:rgba(255,255,255,.4);font-size:12.5px;color:var(--ink2)}
+.best-cell b{display:block;font-size:16px;color:var(--ink);font-family:Georgia,serif}
+.keys-hint{margin-top:10px;font-size:12px;color:var(--ink3);line-height:1.7}
+#hud{display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;z-index:5;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 46px),
+    linear-gradient(#5f4330,#3c2a20);
+  border-bottom:3px solid var(--wood3);box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;
+  background:linear-gradient(180deg,#fbf4e4,#ecd9b4);color:var(--ink);font-weight:700;font-size:14.5px;
+  border:2px solid var(--line);white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.3),inset 0 1px 0 #fff}
+.pill b{font-family:Georgia,serif;font-size:16px}
+.pill.warn{background:linear-gradient(180deg,#f6c1a8,#e88f6d);color:#5a1d10;animation:warnPulse 1s ease-in-out infinite}
+@keyframes warnPulse{50%{filter:brightness(1.14)}}
+#objective{flex:1;min-width:190px;text-align:center;font-family:var(--serif);font-size:15.5px;
+  color:var(--paper);text-shadow:0 1px 3px rgba(0,0,0,.65);line-height:1.35}
+#objective b{color:var(--amber2)}
+.hud-btn{min-width:42px;height:42px;padding:0 13px;border-radius:11px;border:2px solid rgba(243,230,203,.5);
+  background:rgba(251,244,228,.14);color:var(--paper);font-size:14px;font-weight:700;
+  transition:background .15s,transform .15s}
+.hud-btn:hover{background:rgba(251,244,228,.28);transform:translateY(-1px)}
 #stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
-#stage{position:relative;width:min(1180px,100%);aspect-ratio:16/10;max-height:100%;
-  border-radius:18px;overflow:hidden;border:4px solid var(--wood);
-  box-shadow:0 22px 55px rgba(0,0,0,.6),inset 0 0 0 3px rgba(243,230,203,.35);background:#2b2433}
-/* 舞台始终 16:10：保证 SVG 画面与百分比热区在任何屏幕上严格对齐 */
+#stage{position:relative;width:min(1200px,100%);aspect-ratio:16/10;max-height:100%;
+  border-radius:18px;overflow:hidden;border:4px solid var(--wood);background:#2b2433;
+  box-shadow:0 24px 58px rgba(0,0,0,.62),inset 0 0 0 3px rgba(243,230,203,.35),inset 0 0 90px rgba(30,18,10,.35)}
 #room-svg{position:absolute;inset:0}
 #room-svg svg{width:100%;height:100%;display:block}
-#room-badge{position:absolute;top:12px;left:14px;z-index:4;padding:5px 14px;border-radius:99px;
-  background:rgba(47,34,27,.82);color:var(--paper);font-family:var(--serif);letter-spacing:.18em;font-size:14px;
-  border:1.5px solid rgba(242,183,85,.65)}
-.nav-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:4;min-height:46px;padding:8px 14px;
-  border-radius:12px;border:2px solid rgba(243,230,203,.55);background:rgba(47,34,27,.82);
-  color:var(--paper);font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.nav-btn:hover{background:rgba(90,64,48,.92)}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse 88% 84% at 50% 46%,transparent 62%,rgba(24,14,8,.42) 100%)}
+#room-badge{position:absolute;top:12px;left:14px;z-index:4;padding:6px 16px;border-radius:99px;
+  background:rgba(47,34,27,.86);color:var(--paper);font-family:var(--serif);letter-spacing:.22em;
+  font-size:14.5px;border:1.5px solid rgba(242,183,85,.7);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.nav-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:4;min-height:48px;padding:8px 15px;
+  border-radius:13px;border:2px solid rgba(243,230,203,.55);background:rgba(47,34,27,.86);
+  color:var(--paper);font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.42)}
+.nav-btn:hover{background:rgba(90,64,48,.95)}
 #nav-prev{left:10px}#nav-next{right:10px}
 .hotspot{position:absolute;z-index:3;background:transparent;border:none;border-radius:14px;padding:0}
-.hotspot .tag{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translate(-50%,4px);
-  padding:3px 11px;border-radius:99px;background:rgba(47,34,27,.9);color:var(--paper);
-  font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;
-  transition:opacity .16s,transform .16s;border:1.5px solid rgba(242,183,85,.7)}
-.hotspot.tag-below .tag{bottom:auto;top:calc(100% + 4px);transform:translate(-50%,-4px)}
+.hotspot .tag{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translate(-50%,4px);
+  padding:4px 12px;border-radius:99px;background:rgba(47,34,27,.93);color:var(--paper);
+  font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;z-index:5;
+  transition:opacity .16s,transform .16s;border:1.5px solid rgba(242,183,85,.75);
+  box-shadow:0 5px 14px rgba(0,0,0,.45)}
+.hotspot.tag-below .tag{bottom:auto;top:calc(100% + 5px);transform:translate(-50%,-4px)}
 .hotspot:hover .tag,.hotspot:focus-visible .tag{opacity:1;transform:translate(-50%,0)}
 .hotspot::after{content:"";position:absolute;inset:0;border-radius:14px;opacity:0;transition:opacity .18s;
-  background:radial-gradient(ellipse at center,rgba(242,183,85,.28),rgba(242,183,85,0) 70%);
+  background:radial-gradient(ellipse at center,rgba(242,183,85,.3),rgba(242,183,85,0) 72%);
   box-shadow:inset 0 0 0 2px rgba(242,183,85,.55)}
 .hotspot:hover::after,.hotspot:focus-visible::after{opacity:1}
-@keyframes guidePulse{0%,100%{opacity:.35}50%{opacity:.85}}
-.hotspot.guide{outline:2.5px dashed rgba(242,183,85,.75);outline-offset:-7px}
+@keyframes guidePulse{0%,100%{opacity:.32}50%{opacity:.85}}
+.hotspot.guide{outline:2.5px dashed rgba(242,183,85,.8);outline-offset:-7px}
 .hotspot.guide::after{opacity:.5;animation:guidePulse 1.6s ease-in-out infinite}
 .ripple{position:absolute;z-index:6;width:14px;height:14px;margin:-7px;border-radius:50%;
-  border:3px solid rgba(242,183,85,.9);pointer-events:none;animation:rip .55s ease-out forwards}
-@keyframes rip{to{transform:scale(4.2);opacity:0}}
+  border:3px solid rgba(242,183,85,.92);pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(4.4);opacity:0}}
 .burst{position:absolute;z-index:6;width:7px;height:7px;border-radius:50%;pointer-events:none}
 #flash{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;
-  background:radial-gradient(ellipse at center,transparent 40%,rgba(184,68,75,.5))}
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(184,68,75,.52))}
 #flash.on{animation:flashA .45s ease-out}
 @keyframes flashA{0%{opacity:1}100%{opacity:0}}
 .shake{animation:shakeA .4s ease}
 @keyframes shakeA{0%,100%{transform:none}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
-#inv-wrap{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(#3c2a20,#2c1f18);border-top:3px solid var(--wood3);z-index:5;flex-wrap:wrap}
-#inv-bar{display:flex;gap:9px;flex:1;flex-wrap:wrap;min-height:58px;align-items:center}
-.inv-empty{color:rgba(243,230,203,.65);font-size:13px;font-style:italic}
-.slot{width:60px;height:58px;border-radius:13px;border:2px solid var(--line);
-  background:linear-gradient(#fbf4e4,#ecd9b4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  box-shadow:0 3px 0 #7a5a35;transition:transform .15s var(--ease)}
-.slot:hover{transform:translateY(-2px)}
-.slot.sel{border-color:var(--teal);background:linear-gradient(#dff0ee,#bfe0dc);box-shadow:0 3px 0 var(--teal),0 0 0 3px rgba(73,165,169,.4)}
-.slot svg{width:30px;height:30px}
+#door-glow{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 55% 70% at 84% 52%,rgba(255,233,176,.95),rgba(255,217,138,.35) 55%,transparent 78%)}
+#door-glow.on{animation:doorGlow 2.2s ease-out forwards}
+@keyframes doorGlow{0%{opacity:0}35%{opacity:1}100%{opacity:.55}}
+#inv-wrap{display:flex;align-items:center;gap:12px;z-index:5;flex-wrap:wrap;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 46px),
+    linear-gradient(#3c2a20,#2c1f18);border-top:3px solid var(--wood3)}
+#inv-bar{display:flex;gap:9px;flex:1;flex-wrap:wrap;min-height:60px;align-items:center}
+.inv-empty{color:rgba(243,230,203,.68);font-size:13.5px;font-style:italic}
+.slot{width:62px;height:60px;border-radius:13px;border:2px solid var(--line);
+  background:linear-gradient(180deg,#fbf4e4,#ecd9b4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  box-shadow:0 3px 0 #7a5a35,0 6px 12px rgba(0,0,0,.3);transition:transform .15s var(--ease)}
+.slot:hover{transform:translateY(-3px)}
+.slot.sel{border-color:var(--teal);background:linear-gradient(180deg,#e2f2f0,#bfe0dc);
+  box-shadow:0 3px 0 var(--teal),0 0 0 3px rgba(73,165,169,.45)}
+.slot svg{width:31px;height:31px}
 .slot small{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1}
 #selected-box{display:flex;align-items:center;gap:9px}
-#selected-text{color:var(--paper);font-size:13.5px;max-width:300px;line-height:1.4}
-#modal-back{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;
-  background:rgba(23,16,12,.62);backdrop-filter:blur(3px)}
+#selected-text{color:var(--paper);font-size:13.5px;max-width:320px;line-height:1.45}
+#selected-text b{color:var(--amber2)}
+#modal-back{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(23,16,12,.64);backdrop-filter:blur(3px)}
 #modal-back.on{display:flex}
-#modal{width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:20px;color:var(--ink);
-  background:linear-gradient(165deg,var(--paper2),var(--paper) 60%,var(--aged));
-  border:3px solid var(--wood);box-shadow:0 26px 60px rgba(0,0,0,.6);
-  padding:24px 26px 20px;position:relative;animation:pop .28s var(--ease)}
+#modal{width:min(580px,100%);max-height:92dvh;overflow:auto;border-radius:20px;color:var(--ink);
+  background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,233,176,.55),transparent 70%),
+    linear-gradient(165deg,var(--paper2),var(--paper) 60%,var(--aged));
+  border:3px solid var(--wood);box-shadow:0 26px 60px rgba(0,0,0,.62),inset 0 0 0 5px rgba(255,255,255,.3);
+  padding:24px 27px 20px;position:relative;animation:pop .28s var(--ease)}
+#modal::before{content:"";position:absolute;inset:8px;border:1.5px dashed rgba(138,106,69,.45);
+  border-radius:14px;pointer-events:none}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-#modal h2{font-family:var(--serif);font-size:23px;margin-bottom:10px;padding-right:40px;color:#3a2617}
-#modal-body{font-size:15px;line-height:1.75;color:var(--ink2)}
+#modal.closing{animation:popOut .16s ease-in forwards}
+@keyframes popOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+#modal h2{font-family:var(--serif);font-size:24px;margin-bottom:10px;padding-right:42px;color:#3a2617}
+#modal-body{font-size:15px;line-height:1.78;color:var(--ink2);position:relative}
 #modal-body p{margin-bottom:9px}
-#modal-body .clue{background:rgba(255,255,255,.55);border:2px dashed rgba(138,106,69,.6);border-radius:12px;
-  padding:10px 14px;font-family:var(--serif);color:var(--ink);text-align:center;margin:10px 0}
-#modal-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
-  border:2px solid var(--line);background:var(--paper2);color:var(--ink);font-size:17px;font-weight:700}
-#modal-foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-#toasts{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;
-  gap:8px;align-items:center;pointer-events:none;width:min(92vw,560px)}
-.toast{background:rgba(47,34,27,.94);color:var(--paper);padding:10px 18px;border-radius:13px;font-size:14.5px;
-  border:1.5px solid rgba(242,183,85,.65);box-shadow:0 10px 26px rgba(0,0,0,.45);text-align:center;
-  animation:pop .3s var(--ease);line-height:1.5}
+#modal-body b{color:#3a2617}
+#modal-body .clue{background:rgba(255,255,255,.58);border:2px dashed rgba(138,106,69,.65);
+  border-radius:12px;padding:11px 15px;font-family:var(--serif);color:var(--ink);
+  text-align:center;margin:11px 0;line-height:1.7}
+#modal-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;z-index:2;
+  border:2px solid var(--line);background:var(--paper2);color:var(--ink);font-size:17px;font-weight:700;
+  box-shadow:0 2px 0 #7a5a35}
+#modal-foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;position:relative}
+#toasts{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:30;display:flex;
+  flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,580px)}
+.toast{background:rgba(47,34,27,.95);color:var(--paper);padding:10px 18px;border-radius:13px;
+  font-size:14.5px;border:1.5px solid rgba(242,183,85,.68);
+  box-shadow:0 10px 26px rgba(0,0,0,.48);text-align:center;animation:pop .3s var(--ease);line-height:1.55}
+.toast b{color:var(--amber2)}
 .dials{display:flex;gap:16px;justify-content:center;margin:14px 0}
 .dial{text-align:center}
-.dial .num{width:66px;height:76px;display:flex;align-items:center;justify-content:center;border-radius:14px;
-  background:linear-gradient(#5a4030,#3c2a20);color:var(--amber2);font-size:42px;font-weight:800;
-  font-family:Georgia,serif;border:3px solid var(--amber);box-shadow:inset 0 4px 12px rgba(0,0,0,.6)}
-.dial button{width:66px;height:38px;margin-top:6px;border-radius:9px;border:2px solid var(--line);
-  background:var(--paper2);font-size:17px;font-weight:800;color:var(--ink)}
+.dial .num{width:68px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:14px;
+  background:linear-gradient(180deg,#5a4030,#3c2a20);color:var(--amber2);font-size:43px;font-weight:800;
+  font-family:Georgia,serif;border:3px solid var(--amber);
+  box-shadow:inset 0 5px 13px rgba(0,0,0,.65),0 4px 0 #704e32}
+.dial button{width:68px;height:39px;margin-top:7px;border-radius:9px;border:2px solid var(--line);
+  background:var(--paper2);font-size:17px;font-weight:800;color:var(--ink);box-shadow:0 2px 0 #7a5a35}
+.dial button:active{transform:translateY(2px);box-shadow:none}
 .sym-row{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}
-.sym-btn{width:78px;height:88px;border-radius:15px;border:2.5px solid var(--line);
-  background:linear-gradient(#fbf4e4,#ecd9b4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+.sym-btn{width:80px;height:90px;border-radius:15px;border:2.5px solid var(--line);
+  background:linear-gradient(180deg,#fbf4e4,#ecd9b4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   box-shadow:0 4px 0 #7a5a35;transition:transform .14s}
 .sym-btn:hover{transform:translateY(-3px)}
-.sym-btn svg{width:42px;height:42px}
+.sym-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5a35}
+.sym-btn svg{width:43px;height:43px}
 .sym-btn small{font-weight:700;color:var(--ink)}
-.sym-seq{display:flex;gap:8px;justify-content:center;min-height:44px;margin:8px 0}
-.sym-seq .cell{width:44px;height:44px;border-radius:11px;border:2px dashed var(--line);
-  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.4)}
-.sym-seq .cell svg{width:30px;height:30px}
-.clock-face{width:190px;height:190px;margin:8px auto;display:block}
-.stepper{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
-.stepper .val{font-family:Georgia,serif;font-size:30px;font-weight:800;min-width:96px;text-align:center;color:var(--ink)}
-.rings{display:flex;gap:14px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.sym-seq{display:flex;gap:8px;justify-content:center;min-height:46px;margin:9px 0}
+.sym-seq .cell{width:46px;height:46px;border-radius:11px;border:2px dashed var(--line);
+  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.42)}
+.sym-seq .cell.filled{border-style:solid;border-color:var(--teal);background:#e2f2f0}
+.sym-seq .cell svg{width:31px;height:31px}
+.clock-face{width:196px;height:196px;margin:8px auto;display:block;
+  filter:drop-shadow(0 8px 14px rgba(58,38,23,.35))}
+.stepper{display:flex;gap:9px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap}
+.stepper .val{font-family:Georgia,serif;font-size:31px;font-weight:800;min-width:100px;
+  text-align:center;color:var(--ink)}
+.rings{display:flex;gap:15px;justify-content:center;margin:14px 0;flex-wrap:wrap}
 .ring-wrap{text-align:center}
-.ring-btn{width:104px;height:104px;border-radius:50%;border:5px solid var(--amber);position:relative;
-  background:radial-gradient(circle,#fbf4e4 55%,#ecd9b4);box-shadow:0 6px 0 #9c6414,0 12px 22px rgba(0,0,0,.25);
-  transition:transform .15s}
+.ring-btn{width:108px;height:108px;border-radius:50%;border:5px solid var(--amber);position:relative;
+  background:radial-gradient(circle,#fbf4e4 52%,#ecd9b4 82%,#dcc194);
+  box-shadow:0 6px 0 #9c6414,0 13px 24px rgba(58,38,23,.3);transition:transform .15s}
 .ring-btn:hover{transform:translateY(-2px)}
-.ring-btn .hand{position:absolute;left:50%;top:50%;width:5px;height:38px;margin-left:-2.5px;border-radius:3px;
-  background:var(--teal);transform-origin:50% 0;transition:transform .45s var(--ease)}
-.ring-btn .hub{position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8.5px;border-radius:50%;
-  background:var(--amber);border:2.5px solid #9c6414;z-index:2}
-.ring-btn .tick{position:absolute;left:50%;top:50%;width:4px;height:11px;margin:-5.5px -2px;border-radius:2px;background:#8a6a45}
-.ring-btn.aligned{border-color:var(--teal);box-shadow:0 6px 0 var(--teal),0 0 0 5px rgba(73,165,169,.35)}
-.ring-lab{font-weight:700;color:var(--ink);margin-top:7px;font-size:13.5px}
-.result-badge{width:128px;height:128px;margin:4px auto 10px}
+.ring-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9c6414}
+.ring-btn .hand{position:absolute;left:50%;top:50%;width:5px;height:40px;margin-left:-2.5px;border-radius:3px;
+  background:var(--teal-deep);transform-origin:50% 0;transition:transform .45s var(--ease);z-index:1}
+.ring-btn .hub{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#f8d07c,#c8963e);border:2.5px solid #9c6414;z-index:2}
+.ring-btn .tick{position:absolute;left:50%;top:50%;width:4px;height:11px;margin:-5.5px -2px;
+  border-radius:2px;background:#8a6a45}
+.ring-btn .tick.zero{background:var(--teal);width:5px;height:14px;margin:-7px -2.5px}
+.ring-btn.aligned{border-color:var(--teal);box-shadow:0 6px 0 var(--teal),0 0 0 5px rgba(73,165,169,.4)}
+.ring-lab{font-weight:700;color:var(--ink);margin-top:8px;font-size:13.5px}
+.scope-grid{display:flex;gap:10px;margin:12px 0}
+.scope-cell{flex:1 1 0;min-width:0;border-radius:14px;padding:14px 6px;text-align:center;
+  background:radial-gradient(ellipse at 50% 30%,#46568c,#2e3a63 70%);
+  border:2px solid #b98234;box-shadow:inset 0 0 24px rgba(0,0,0,.45)}
+.scope-cell .stars-line{min-height:42px;line-height:1.25}
+.scope-cell .cap{color:#ffe9b0;font-size:13px;margin-top:6px}
+.result-badge{width:136px;height:136px;margin:2px auto 8px}
 .result-badge svg{width:100%;height:100%;overflow:visible}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.stat{background:rgba(255,255,255,.55);border:2px solid rgba(138,106,69,.45);border-radius:12px;padding:9px;text-align:center}
-.stat b{display:block;font-size:20px;color:var(--ink)}
+.stat{background:rgba(255,255,255,.55);border:2px solid rgba(138,106,69,.45);
+  border-radius:12px;padding:9px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--ink);font-family:Georgia,serif}
 .stat span{font-size:12px;color:var(--ink2)}
-.log-item{padding:8px 12px;border-left:4px solid var(--amber);background:rgba(255,255,255,.45);
-  border-radius:0 10px 10px 0;margin-bottom:8px}
+.log-item{padding:8px 12px;border-left:4px solid var(--amber);background:rgba(255,255,255,.46);
+  border-radius:0 10px 10px 0;margin-bottom:8px;line-height:1.65}
+.log-item.teal{border-left-color:var(--teal)}
+.log-item.violet{border-left-color:var(--violet)}
+.keys-table{width:100%;border-collapse:collapse;font-size:14px}
+.keys-table td{padding:6px 8px;border-bottom:1px dashed rgba(138,106,69,.45)}
+.keys-table td:first-child{font-family:Georgia,serif;font-weight:700;color:var(--ink);white-space:nowrap;width:110px}
 .flame{transform-origin:center bottom;animation:flick 1.15s ease-in-out infinite alternate}
 .flame2{animation-duration:.85s;animation-delay:.22s}
-@keyframes flick{from{transform:scaleY(.92) skewX(-2.4deg)}to{transform:scaleY(1.09) skewX(2.8deg)}}
+.flame3{animation-duration:1.4s;animation-delay:.45s}
+@keyframes flick{from{transform:scaleY(.92) skewX(-2.4deg)}to{transform:scaleY(1.1) skewX(2.9deg)}}
+.ember{animation:emberUp 2.6s ease-in infinite}
+@keyframes emberUp{0%{transform:translateY(0);opacity:0}18%{opacity:.95}
+  100%{transform:translateY(-120px) translateX(14px);opacity:0}}
 .twinkle{animation:tw 2.6s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
-.dawn-spin{transform-origin:50% 50%;animation:spin 40s linear infinite}
+.breathe{animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:.95}}
+.sway{transform-origin:top center;animation:sway 4.6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.dawn-spin{transform-origin:50% 50%;animation:spin 42s linear infinite}
+.gear-spin{animation:spin 9s linear infinite}
+.gear-spin-rev{animation:spinR 13s linear infinite}
+.sand{animation:sandFlow 1.8s linear infinite}
+@keyframes sandFlow{0%{stroke-dashoffset:14}100%{stroke-dashoffset:0}}
 @media (max-width:720px){
   #objective{order:5;flex-basis:100%;font-size:13.5px}
-  .menu-card{padding:22px 18px}
+  .menu-card{padding:20px 17px 16px}
+  .emblem{width:104px;height:104px}
   .slot{width:54px;height:54px}
   #selected-text{display:none}
-  .nav-btn{padding:7px 9px;font-size:12.5px}
+  .nav-btn{padding:7px 9px;font-size:12.5px;min-height:42px}
   #modal{padding:20px 17px 16px}
-  .ring-btn{width:88px;height:88px}
+  .ring-btn{width:90px;height:90px}
+  .pill{font-size:13px;padding:5px 11px}
+  #stage-wrap{padding:7px}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
 }
 </style>
 </head>
@@ -211,58 +305,59 @@ h1{font-family:var(--serif);font-size:clamp(30px,6vw,46px);letter-spacing:.06em;
 <div id="app">
   <section id="screen-menu" class="screen on" aria-label="主菜单">
     <div class="menu-card">
-      <div class="emblem" aria-hidden="true">
-        <svg viewBox="0 0 120 120">
-          <g class="spin-slow"><circle cx="60" cy="60" r="54" fill="none" stroke="#b98234" stroke-width="3" stroke-dasharray="4 7"/></g>
-          <g class="spin-rev"><circle cx="60" cy="60" r="44" fill="none" stroke="#2b7a7e" stroke-width="2.5" stroke-dasharray="14 9"/></g>
-          <circle cx="60" cy="60" r="34" fill="#4a3326" stroke="#d98f2b" stroke-width="3"/>
-          <path d="M60 36l5.5 16.5L82 58l-16.5 5.5L60 80l-5.5-16.5L38 58l16.5-5.5z" fill="#f2b755"/>
-          <circle cx="60" cy="58" r="5" fill="#fbf4e4"/>
-        </svg>
-      </div>
+      <div class="emblem" aria-hidden="true" id="emblem"></div>
       <h1>午夜天文钟楼</h1>
       <div class="subtitle">星 轨 遗 书</div>
-      <p class="story">午夜十二点，钟楼的门在身后落了锁。天文师留下的遗书只写了一句：
-        「星星记得路，钟声记得时间。」在天亮之前，解开六道机关，推开天台的门。</p>
+      <p class="story">午夜十二点，钟楼的门在身后落了锁。天文师的遗书只写了一句：
+        <b>「星星记得路，钟声记得时间。」</b>在天亮之前解开六道环环相扣的机关，
+        推开天台的门——每局的密码、时刻与星序，都会重新洗牌。</p>
       <div class="diff-row" role="radiogroup" aria-label="难度">
-        <button class="diff" data-diff="easy" role="radio" aria-checked="false"><b>晨星</b><span>18 分钟 · 提示充足</span></button>
-        <button class="diff sel" data-diff="normal" role="radio" aria-checked="true"><b>子夜</b><span>14 分钟 · 标准挑战</span></button>
-        <button class="diff" data-diff="hard" role="radio" aria-checked="false"><b>蚀月</b><span>10 分钟 · 高分倍率</span></button>
+        <button class="diff" data-diff="easy" role="radio" aria-checked="false"><b>晨星</b><span>18 分钟 · 提示 9 次 · 0.8 倍分</span></button>
+        <button class="diff sel" data-diff="normal" role="radio" aria-checked="true"><b>子夜</b><span>14 分钟 · 提示 6 次 · 标准分</span></button>
+        <button class="diff" data-diff="hard" role="radio" aria-checked="false"><b>蚀月</b><span>10 分钟 · 提示 3 次 · 1.5 倍分</span></button>
       </div>
       <div class="menu-actions">
-        <button id="btn-start" class="btn primary">推开钟楼的门</button>
+        <button id="btn-start" class="btn primary">✦ 推开钟楼的门</button>
         <button id="btn-help" class="btn">玩法</button>
-        <button id="btn-sound" class="btn" aria-pressed="true">声音：开</button>
+        <button id="btn-keys" class="btn">键位</button>
       </div>
-      <div class="best-line" id="best-line"></div>
-      <div class="keys-hint">鼠标 / 触摸点击物件探索 · 键盘 Q/E 换房间 · H 提示 · L 线索 · Esc 暂停</div>
+      <div class="menu-tools">
+        <label for="vol">音量</label>
+        <input type="range" id="vol" min="0" max="100" value="65" aria-label="音量">
+        <button id="btn-sound" class="btn small" aria-pressed="true">声音：开</button>
+      </div>
+      <div class="best-grid" id="best-grid" aria-label="各难度最佳成绩"></div>
+      <div class="keys-hint">鼠标 / 触摸点击物件探索 · Q/E 换房间 · H 星语提示 · L 线索 · M 静音 · Esc 暂停<br>
+        阅读弹窗时计时冻结；所有关键信息都有文字，静音也能通关。</div>
     </div>
   </section>
   <section id="screen-game" class="screen" aria-label="游戏">
     <header id="hud">
-      <span class="pill" id="pill-time" title="剩余时间">⏳ <span id="hud-time">14:00</span></span>
-      <span class="pill" title="机关进度">🔓 <span id="hud-prog">0 / 6</span></span>
-      <span class="pill" title="分数">⭐ <span id="hud-score">1000</span></span>
+      <span class="pill" id="pill-time" title="剩余时间">⏳ <b id="hud-time">14:00</b></span>
+      <span class="pill" title="机关进度">🔓 <b id="hud-prog">0 / 6</b></span>
+      <span class="pill" title="分数">⭐ <b id="hud-score">1000</b></span>
       <div id="objective" aria-live="polite"></div>
-      <button class="hud-btn" id="btn-log" title="线索记录 (L)">线索</button>
-      <button class="hud-btn" id="btn-hint" title="提示 (H)">提示 <span id="hint-left"></span></button>
+      <button class="hud-btn" id="btn-log" title="线索记录 (L)">📜 线索</button>
+      <button class="hud-btn" id="btn-hint" title="星语提示 (H)">💡 提示 <span id="hint-left"></span></button>
       <button class="hud-btn" id="btn-mute" title="静音 (M)" aria-pressed="false">🔊</button>
-      <button class="hud-btn" id="btn-pause" title="暂停 (Esc)">暂停</button>
+      <button class="hud-btn" id="btn-pause" title="暂停 (Esc)">⏸ 暂停</button>
     </header>
     <div id="stage-wrap">
       <div id="stage">
         <div id="room-svg" aria-hidden="true"></div>
+        <div id="vignette"></div>
         <div id="room-badge"></div>
         <button class="nav-btn" id="nav-prev"></button>
         <button class="nav-btn" id="nav-next"></button>
         <div id="hotspots"></div>
+        <div id="door-glow"></div>
         <div id="flash"></div>
       </div>
     </div>
     <footer id="inv-wrap">
       <div id="inv-bar" aria-label="道具栏"></div>
       <div id="selected-box">
-        <span id="selected-text">点选道具查看说明；两件道具可尝试合成。</span>
+        <span id="selected-text">点选道具查看说明；两件材料齐了可尝试合成。</span>
         <button class="btn small" id="btn-info" disabled>查看</button>
         <button class="btn small" id="btn-combine" disabled>合成</button>
       </div>
@@ -280,557 +375,790 @@ h1{font-family:var(--serif);font-size:clamp(30px,6vw,46px);letter-spacing:.06em;
 </div>
 <script>
 "use strict";
-/* ============================================================
-   午夜天文钟楼：星轨遗书
-   单文件零依赖密室逃脱：三房间 / 六机关 / 每局随机答案。
-   设计要点（整合版自写实现）：
-   - 暖调绘本视觉：奶油羊皮纸 + 胡桃木 + 琥珀铜 + 湖蓝点缀
-   - 谜题链：钥匙→药柜→合成星镜→观星密码→齿轮校时→四象星门→联动三环
-   - 所有答案随机生成，线索/提示/校验铭文与答案动态同步
-   - 联动三环采用 5 格素数刻度，任意初态必有唯一最短解（防死局）
-   ============================================================ */
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
-const randInt = n => Math.floor(Math.random()*n);
-function shuffled(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j=randInt(i+1); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
-const esc = s => String(s).replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ================================================================
+   午夜天文钟楼：星轨遗书（高保真重写版，代码自写）
+   谜题链：钥匙→药柜→合成星镜→观星密码→铁盒齿轮→校时印芯
+           →四象星门钥匙→联动三环→逃生门
+   全部答案每局随机，线索/提示/校验铭文与答案同源生成。
+   三环 5 格素数刻度：联动矩阵行列式 2，任意初态唯一可解。
+   ================================================================ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const randInt=n=>Math.floor(Math.random()*n);
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function shuffled(arr){const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=randInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ---------- 道具与四象图标（自绘 SVG） ---------- */
-const ICONS = {
-  brass_key:'<svg viewBox="0 0 48 48"><circle cx="15" cy="15" r="8" fill="none" stroke="#b98234" stroke-width="4.5"/><path d="M21 21 L40 40 M33 33 l6-2 M37 37 l5-2" stroke="#b98234" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>',
-  silk_cloth:'<svg viewBox="0 0 48 48"><path d="M8 14 Q24 6 40 14 L38 36 Q24 43 10 36 Z" fill="#bfe0dc" stroke="#2b7a7e" stroke-width="2.5"/><path d="M12 20 Q24 14 36 20 M13 29 Q24 23 35 29" stroke="#49a5a9" stroke-width="2" fill="none"/></svg>',
-  amethyst:'<svg viewBox="0 0 48 48"><path d="M24 5 L39 19 L24 43 L9 19 Z" fill="#a583c4" stroke="#5d4480" stroke-width="2.5"/><path d="M9 19 H39 M24 5 L17 19 L24 43 L31 19" stroke="#e6d9f5" stroke-width="1.8" fill="none"/></svg>',
-  star_lens:'<svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13" fill="#dff0ee" stroke="#b98234" stroke-width="4"/><path d="M31 31 L42 42" stroke="#6b4c39" stroke-width="5" stroke-linecap="round"/><path d="M21 13l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d98f2b"/></svg>',
-  gear:'<svg viewBox="0 0 48 48"><g fill="#c8963e" stroke="#8a5f1c" stroke-width="1.6"><path d="M24 4l3 7 7-3-1 8 8 2-5 6 5 6-8 2 1 8-7-3-3 7-3-7-7 3 1-8-8-2 5-6-5-6 8-2-1-8 7 3z"/></g><circle cx="24" cy="24" r="7" fill="#f3e6cb" stroke="#8a5f1c" stroke-width="2.5"/></svg>',
-  seal_core:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fbf4e4" stroke="#b98234" stroke-width="3.5"/><path d="M24 12l3.4 8.6L36 24l-8.6 3.4L24 36l-3.4-8.6L12 24l8.6-3.4z" fill="#2b7a7e"/></svg>',
-  master_key:'<svg viewBox="0 0 48 48"><circle cx="14" cy="14" r="8.5" fill="none" stroke="#2b7a7e" stroke-width="4.5"/><path d="M20 20 L41 41 M34 34 l6-2 M38 38 l5-2" stroke="#2b7a7e" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="14" cy="14" r="3" fill="#f2b755"/></svg>',
-  sun:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#f2b755" stroke="#9c6414" stroke-width="2.5"/><g stroke="#d98f2b" stroke-width="3.4" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></g></svg>',
-  moon:'<svg viewBox="0 0 48 48"><path d="M33 6 A19 19 0 1 0 42 33 A15 15 0 0 1 33 6Z" fill="#7fb3b8" stroke="#2b5a5e" stroke-width="2.5"/><path d="M36 10l1.2 3 3 1.2-3 1.2L36 18l-1.2-2.6-3-1.2 3-1.2z" fill="#d98f2b"/></svg>',
-  star:'<svg viewBox="0 0 48 48"><path d="M24 4l5.4 13.6L44 20l-11 9.4L36.4 44 24 36.4 11.6 44 15 29.4 4 20l14.6-2.4z" fill="#e9c46a" stroke="#9c6414" stroke-width="2.5" stroke-linejoin="round"/></svg>',
-  comet:'<svg viewBox="0 0 48 48"><circle cx="34" cy="34" r="8" fill="#a583c4" stroke="#5d4480" stroke-width="2.5"/><path d="M29 29 L8 10 M33 27 L16 6 M27 33 L6 20" stroke="#78559a" stroke-width="3.2" stroke-linecap="round"/></svg>'
+/* ---------- 自绘图标：道具与四象（深描边保证羊皮纸上对比度） ---------- */
+const ICONS={
+  brass_key:'<svg viewBox="0 0 48 48"><circle cx="15" cy="15" r="8" fill="#f3e6cb" stroke="#8a5a10" stroke-width="4.5"/><circle cx="15" cy="15" r="2.6" fill="#8a5a10"/><path d="M21 21 L40 40 M33 33 l6-2 M37 37 l5-2" stroke="#8a5a10" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>',
+  silk_cloth:'<svg viewBox="0 0 48 48"><path d="M8 14 Q24 6 40 14 L38 36 Q24 43 10 36 Z" fill="#bfe0dc" stroke="#164447" stroke-width="2.6"/><path d="M12 20 Q24 14 36 20 M13 29 Q24 23 35 29" stroke="#2b7a7e" stroke-width="2.2" fill="none"/><path d="M24 17l1.4 3.4 3.4 1.4-3.4 1.4L24 27l-1.4-3.8-3.4-1.4 3.4-1.4z" fill="#b98234"/></svg>',
+  amethyst:'<svg viewBox="0 0 48 48"><path d="M24 5 L39 19 L24 43 L9 19 Z" fill="#a583c4" stroke="#46305f" stroke-width="2.6"/><path d="M9 19 H39 M24 5 L17 19 L24 43 L31 19" stroke="#e6d9f5" stroke-width="1.9" fill="none"/></svg>',
+  star_lens:'<svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13" fill="#dff0ee" stroke="#8a5a10" stroke-width="4"/><path d="M31 31 L42 42" stroke="#4a3326" stroke-width="5.5" stroke-linecap="round"/><path d="M21 12l2.2 5.6 5.6 2.2-5.6 2.2L21 28l-2.2-6-5.6-2.2 5.6-2.2z" fill="#b98234"/></svg>',
+  gear:'<svg viewBox="0 0 48 48"><g fill="#c8963e" stroke="#6e4a0e" stroke-width="1.7"><path d="M24 4l3 7 7-3-1 8 8 2-5 6 5 6-8 2 1 8-7-3-3 7-3-7-7 3 1-8-8-2 5-6-5-6 8-2-1-8 7 3z"/></g><circle cx="24" cy="24" r="7" fill="#f3e6cb" stroke="#6e4a0e" stroke-width="2.6"/></svg>',
+  seal_core:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fbf4e4" stroke="#8a5a10" stroke-width="3.6"/><circle cx="24" cy="24" r="12.5" fill="none" stroke="#b98234" stroke-width="1.6" stroke-dasharray="3 4"/><path d="M24 12l3.4 8.6L36 24l-8.6 3.4L24 36l-3.4-8.6L12 24l8.6-3.4z" fill="#164447"/></svg>',
+  master_key:'<svg viewBox="0 0 48 48"><circle cx="14" cy="14" r="8.5" fill="#e2f2f0" stroke="#164447" stroke-width="4.5"/><path d="M20 20 L41 41 M34 34 l6-2 M38 38 l5-2" stroke="#164447" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="14" cy="14" r="3" fill="#d98f2b"/></svg>',
+  sun:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" fill="#f2b755" stroke="#7a4a08" stroke-width="2.6"/><g stroke="#b96f14" stroke-width="3.6" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></g><circle cx="20.5" cy="22" r="1.7" fill="#7a4a08"/><circle cx="27.5" cy="22" r="1.7" fill="#7a4a08"/><path d="M20 27.5 Q24 30.5 28 27.5" stroke="#7a4a08" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  moon:'<svg viewBox="0 0 48 48"><path d="M33 6 A19 19 0 1 0 42 33 A15 15 0 0 1 33 6Z" fill="#7fb3b8" stroke="#164447" stroke-width="2.6"/><path d="M36 9l1.4 3.4 3.4 1.4-3.4 1.4L36 19l-1.4-3.8-3.4-1.4 3.4-1.4z" fill="#b98234"/></svg>',
+  star:'<svg viewBox="0 0 48 48"><path d="M24 4l5.4 13.6L44 20l-11 9.4L36.4 44 24 36.4 11.6 44 15 29.4 4 20l14.6-2.4z" fill="#e9c46a" stroke="#7a4a08" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+  comet:'<svg viewBox="0 0 48 48"><circle cx="34" cy="34" r="8" fill="#a583c4" stroke="#46305f" stroke-width="2.6"/><path d="M29 29 L8 10 M33 27 L16 6 M27 33 L6 20" stroke="#5d4480" stroke-width="3.4" stroke-linecap="round"/></svg>'
 };
-const ITEMS = {
-  brass_key:{name:"黄铜钥匙", desc:"书桌抽屉里的旧钥匙，齿口还沾着一点木屑。应该能开炼金书房的药柜。"},
-  silk_cloth:{name:"月光拭布", desc:"柔软的丝巾，边缘绣着小小的星星。擦拭蒙尘的镜面正合适。"},
-  amethyst:{name:"蒙尘紫晶", desc:"一块被灰尘盖住光泽的紫晶镜片，形状像望远镜的目镜。"},
-  star_lens:{name:"星镜", desc:"拭净的紫晶透镜，透过它能看清望远镜里的星图刻度。"},
-  gear:{name:"主齿轮", desc:"沉甸甸的八齿黄铜齿轮，齿面有新鲜的油光。天文钟的心脏。"},
-  seal_core:{name:"星轨印芯", desc:"校时后暗格里取出的印芯，嵌进逃生门的共鸣仪才能启动三环。"},
-  master_key:{name:"天台钥匙", desc:"四象星门后藏着的湖蓝钥匙。逃生门的最后一道保险。"}
+const ITEMS={
+  brass_key:{name:"黄铜钥匙",desc:"书桌抽屉里的旧钥匙，齿口沾着木屑。应该能开炼金书房的药柜。"},
+  silk_cloth:{name:"月光拭布",desc:"柔软的丝巾，边缘绣着小小的星星。擦拭蒙尘的镜面正合适。"},
+  amethyst:{name:"蒙尘紫晶",desc:"被灰尘盖住光泽的紫晶镜片，形状像望远镜的目镜。擦亮它。"},
+  star_lens:{name:"星镜",desc:"拭净的紫晶透镜。透过它，能看清望远镜里的星图刻度。"},
+  gear:{name:"主齿轮",desc:"沉甸甸的八齿黄铜齿轮，齿面有新鲜的油光。天文钟的心脏。"},
+  seal_core:{name:"星轨印芯",desc:"校时后暗格里取出的印芯。嵌进逃生门的共鸣仪才能启动三环。"},
+  master_key:{name:"天台钥匙",desc:"四象星门后藏着的湖蓝钥匙。逃生门的最后一道保险。"}
 };
-const SYMBOLS = [
-  {id:"sun", name:"日"}, {id:"moon", name:"月"},
-  {id:"star", name:"星"}, {id:"comet", name:"彗"}
-];
-const DIFFS = {
-  easy:  {label:"晨星", minutes:18, hints:9, mult:0.8},
-  normal:{label:"子夜", minutes:14, hints:6, mult:1},
-  hard:  {label:"蚀月", minutes:10, hints:3, mult:1.5}
+const SYMBOLS=[{id:"sun",name:"日"},{id:"moon",name:"月"},{id:"star",name:"星"},{id:"comet",name:"彗"}];
+const DIFFS={
+  easy:{label:"晨星",minutes:18,hints:9,mult:0.8},
+  normal:{label:"子夜",minutes:14,hints:6,mult:1},
+  hard:{label:"蚀月",minutes:10,hints:3,mult:1.5}
 };
-const ROOMS = [
-  {id:"study", name:"炼金书房"},
-  {id:"hall",  name:"星图大厅"},
-  {id:"belfry",name:"钟楼密室"}
-];
+const ROOMS=[{id:"study",name:"炼金书房"},{id:"hall",name:"星图大厅"},{id:"belfry",name:"钟楼密室"}];
 
-/* ---------- 随机答案：线索与答案同源生成，杜绝不一致 ---------- */
+/* 菜单星盘徽章：双层反向旋转 + 24 格刻度 + 中心星（胡桃木/黄铜/湖蓝，无荧光色） */
+(function buildEmblem(){
+  let ticks="",dots="";
+  for(let i=0;i<24;i++){const a=i*Math.PI/12,big=i%6===0;
+    ticks+=`<line x1="${60+Math.sin(a)*52}" y1="${60-Math.cos(a)*52}" x2="${60+Math.sin(a)*(big?43:47)}" y2="${60-Math.cos(a)*(big?43:47)}" stroke="#8a5a10" stroke-width="${big?3:1.8}"/>`;}
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+0.26;
+    dots+=`<circle cx="${60+Math.sin(a)*38}" cy="${60-Math.cos(a)*38}" r="2.4" fill="#2b7a7e"/>`;}
+  $("#emblem").innerHTML=`<svg viewBox="0 0 120 120">
+    <g class="spin-slow"><circle cx="60" cy="60" r="56" fill="none" stroke="#b98234" stroke-width="3" stroke-dasharray="4 7"/>${ticks}</g>
+    <g class="spin-rev"><circle cx="60" cy="60" r="45" fill="none" stroke="#2b7a7e" stroke-width="2.6" stroke-dasharray="15 9"/>${dots}</g>
+    <circle cx="60" cy="60" r="33" fill="#4a3326" stroke="#d98f2b" stroke-width="3.5"/>
+    <circle cx="60" cy="60" r="27" fill="none" stroke="#f3c46b" stroke-width="1.4" stroke-dasharray="2.5 4"/>
+    <path d="M60 37l5.4 16.6L82 59l-16.6 5.4L60 81l-5.4-16.6L38 59l16.6-5.4z" fill="#f2b755"/>
+    <circle cx="60" cy="59" r="5" fill="#fbf4e4"/>
+    <path d="M86 30a9 9 0 1 0 6 15 7.5 7.5 0 0 1-6-15z" fill="#7fb3b8"/></svg>`;
+})();
+
+/* ---------- 随机答案：线索与答案同源，杜绝不一致 ---------- */
 function makeAnswers(){
-  const digits = shuffled([1,2,3,4,5,6,7,8,9]).slice(0,3);
-  return {
-    code: digits,                                   // 三位铁盒密码（互不相同）
-    codeSum: digits.reduce((a,b)=>a+b,0),           // 校验铭文
-    clockHour: 1 + randInt(12),                     // 校时目标
-    clockMinute: [0,15,30,45][randInt(4)],
-    symbolOrder: shuffled(SYMBOLS.map(s=>s.id)),    // 四象星门顺序
-    seal: [1+randInt(4), 1+randInt(4), 1+randInt(4)], // 三环初态（每环非零）
-    inscription: shuffled([
+  const digits=shuffled([1,2,3,4,5,6,7,8,9]).slice(0,3);
+  return{
+    code:digits,
+    codeSum:digits.reduce((a,b)=>a+b,0),
+    clockHour:1+randInt(12),
+    clockMinute:[0,15,30,45][randInt(4)],
+    symbolOrder:shuffled(SYMBOLS.map(s=>s.id)),
+    seal:[1+randInt(4),1+randInt(4),1+randInt(4)],
+    inscription:shuffled([
       "「钟声响起时，星星会自己排队。」",
       "「先擦亮眼睛，再去数星星。」",
       "「齿轮归位的那一刻，暗格自开。」",
-      "「三环相牵，牵一发而动全环。」"
+      "「三环相牵，牵一发而动全环。」",
+      "「画里的顺序，是门上的顺序。」"
     ])[0]
   };
 }
-
-/* ---------- 游戏状态 ---------- */
-let S = null;
+let S=null;
 function freshState(diffKey){
-  const d = DIFFS[diffKey];
-  return {
-    diff: diffKey, room: "study", startedAt: Date.now(),
-    timeLeft: d.minutes*60, hintsLeft: d.hints, hintLevel: {},
-    hintCooldownUntil: 0, mistakes: 0, hintsUsed: 0,
-    answers: makeAnswers(),
-    flags: {desk:false, cabinet:false, lens:false, scoped:false, coffer:false,
-            gearIn:false, clock:false, starDoor:false, seal:false, escaped:false},
-    inventory: [], selected: null, clues: [], paused:false, over:false,
-    dials:[0,0,0], clockSet:{hour:12, minute:0}, symbolInput:[],
-    sealPos:null, sealInit:null
-  };
+  const d=DIFFS[diffKey],A=makeAnswers();
+  return{diff:diffKey,room:"study",startedAt:Date.now(),
+    timeLeft:d.minutes*60,hintsLeft:d.hints,hintLevel:{},hintCooldownUntil:0,
+    mistakes:0,hintsUsed:0,answers:A,
+    flags:{desk:false,cabinet:false,lens:false,scoped:false,coffer:false,
+      gearIn:false,clock:false,starDoor:false,seal:false,escaped:false},
+    inventory:[],selected:null,clues:[],paused:false,over:false,
+    dials:[0,0,0],clockSet:{hour:12,minute:0},symbolInput:[],
+    sealPos:A.seal.slice(),sealInit:A.seal.slice()};
 }
-S = freshState("normal");
-S.sealPos = S.answers.seal.slice();
-S.sealInit = S.answers.seal.slice();
-
-const has = id => S.inventory.includes(id);
-function give(id){
-  if(!has(id)){ S.inventory.push(id); renderInventory(); }
-}
-function take(id){
-  S.inventory = S.inventory.filter(x=>x!==id);
-  if(S.selected===id) S.selected=null;
-  renderInventory();
-}
-function addClue(text){
-  if(!S.clues.includes(text)){ S.clues.push(text); }
-}
-function solvedCount(){
-  const f=S.flags;
-  return [f.cabinet, f.lens, f.coffer, f.clock, f.starDoor, f.seal].filter(Boolean).length;
-}
+S=freshState("normal");
+const has=id=>S.inventory.includes(id);
+function give(id){if(!has(id)){S.inventory.push(id);renderInventory();}}
+function take(id){S.inventory=S.inventory.filter(x=>x!==id);
+  if(S.selected===id)S.selected=null;renderInventory();}
+function addClue(text,kind){if(!S.clues.some(c=>c.text===text))S.clues.push({text,kind:kind||""});}
+function solvedCount(){const f=S.flags;
+  return[f.cabinet,f.lens,f.coffer,f.clock,f.starDoor,f.seal].filter(Boolean).length;}
 function score(){
-  const d = DIFFS[S.diff];
-  const base = 1000 + solvedCount()*350;
-  const timeBonus = S.flags.escaped ? Math.round(S.timeLeft*1.2) : 0;
-  const raw = base + timeBonus - S.mistakes*45 - S.hintsUsed*70;
-  return Math.max(0, Math.round(raw*d.mult));
+  const raw=1000+solvedCount()*350+(S.flags.escaped?Math.round(S.timeLeft*1.2):0)
+    -S.mistakes*45-S.hintsUsed*70;
+  return Math.max(0,Math.round(raw*DIFFS[S.diff].mult));
 }
-function fmtTime(sec){
-  sec = Math.max(0, Math.ceil(sec));
-  return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
-}
+function fmtTime(sec){sec=Math.max(0,Math.ceil(sec));
+  return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
+function clockText(){const A=S.answers;
+  return A.clockHour+":"+String(A.clockMinute).padStart(2,"0");}
 function objectiveText(){
   const f=S.flags;
-  if(f.escaped) return "天亮了，你自由了。";
-  if(!f.desk) return "目标：搜一搜书房的书桌，找找能开锁的东西";
-  if(!f.cabinet) return "目标：用黄铜钥匙打开炼金书房的上锁药柜";
-  if(!f.lens) return "目标：把月光拭布与蒙尘紫晶合成星镜（点选道具后按「合成」）";
-  if(!f.scoped) return "目标：给大厅的望远镜装上星镜，读出星图密码";
-  if(!f.coffer) return "目标：打开星图大厅的三位数字铁盒";
-  if(!f.gearIn) return "目标：把主齿轮装回钟楼密室的天文钟";
-  if(!f.clock) return "目标：按药柜手记的时刻校准天文钟双针";
-  if(!f.starDoor) return "目标：按《星轨四象》的顺序开启黄铜星门";
-  if(!f.seal) return "目标：嵌上星轨印芯，解开逃生门的联动三环共鸣仪";
-  return "目标：用天台钥匙推开逃生门";
+  if(f.escaped)return"天亮了，你自由了。";
+  if(!f.desk)return"目标：搜一搜书房的<b>书桌抽屉</b>，找找能开锁的东西";
+  if(!f.cabinet)return"目标：用<b>黄铜钥匙</b>打开炼金书房的上锁药柜";
+  if(!f.lens)return"目标：把<b>月光拭布</b>与<b>蒙尘紫晶</b>合成星镜（点选道具后按「合成」）";
+  if(!f.scoped)return"目标：给大厅的<b>望远镜</b>装上星镜，读出星图密码";
+  if(!f.coffer)return"目标：打开星图大厅的<b>三位数字铁盒</b>";
+  if(!f.gearIn)return"目标：把<b>主齿轮</b>装回钟楼密室的天文钟";
+  if(!f.clock)return"目标：按药柜手记的时刻<b>校准天文钟</b>双针";
+  if(!f.starDoor)return"目标：按《星轨四象》的顺序开启<b>黄铜星门</b>";
+  if(!f.seal)return"目标：嵌上星轨印芯，解开逃生门的<b>联动三环</b>共鸣仪";
+  return"目标：用天台钥匙推开逃生门";
 }
 
-/* ---------- 声音：WebAudio 合成，静音不影响通关 ---------- */
-let audioCtx=null, muted=false;
-function beep(freq, dur=0.14, type="sine", gain=0.16, when=0){
-  if(muted) return;
+/* ---------- 声音：WebAudio 合成 + 音量，静音不影响通关 ---------- */
+let audioCtx=null,muted=false,volume=0.65;
+function tone(freq,dur=0.14,type="sine",gain=0.16,when=0){
+  if(muted||volume<=0)return;
   try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    const t = audioCtx.currentTime + when;
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type=type; o.frequency.value=freq;
-    g.gain.setValueAtTime(gain,t);
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const t=audioCtx.currentTime+when;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(gain*volume,t);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(g).connect(audioCtx.destination);
-    o.start(t); o.stop(t+dur+0.02);
-  }catch(e){/* 无音频环境时静默 */}
+    o.start(t);o.stop(t+dur+0.03);
+  }catch(e){/* 无音频环境静默 */}
 }
-const sfx = {
-  click:()=>beep(620,.07,"triangle",.1),
-  pickup:()=>{beep(880,.12,"sine",.16);beep(1318,.16,"sine",.13,.08);},
-  unlock:()=>{[523,659,784].forEach((f,i)=>beep(f,.16,"triangle",.16,i*.09));},
-  error:()=>beep(196,.22,"sawtooth",.07),
-  bell:()=>{beep(392,.7,"sine",.2);beep(587,.5,"sine",.08,.02);},
-  win:()=>{[523,659,784,1046,1318].forEach((f,i)=>beep(f,.32,"triangle",.17,i*.13));}
+const sfx={
+  click:()=>tone(620,.07,"triangle",.1),
+  pickup:()=>{tone(880,.12,"sine",.16);tone(1318,.17,"sine",.13,.08);},
+  unlock:()=>{[523,659,784].forEach((f,i)=>tone(f,.17,"triangle",.16,i*.09));},
+  error:()=>tone(196,.23,"sawtooth",.07),
+  bell:()=>{tone(392,.85,"sine",.22);tone(587,.6,"sine",.09,.02);tone(784,.4,"sine",.05,.03);},
+  gear:()=>{[330,392,494].forEach((f,i)=>tone(f,.13,"square",.05,i*.07));},
+  win:()=>{[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.34,"triangle",.17,i*.13));}
 };
 
-/* ---------- Toast / 弹窗 ---------- */
-function toast(msg, ms=3200){
+/* ---------- Toast / 弹窗（焦点管理 + 退出动画） ---------- */
+function toast(msg,ms=3400){
   const el=document.createElement("div");
-  el.className="toast"; el.innerHTML=msg;
+  el.className="toast";el.innerHTML=msg;
   $("#toasts").appendChild(el);
-  setTimeout(()=>{ el.style.opacity="0"; el.style.transition="opacity .4s";
-    setTimeout(()=>el.remove(),420); }, ms);
+  setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .4s";
+    setTimeout(()=>el.remove(),420);},ms);
 }
-let modalOnClose=null, lastFocus=null;
-function openModal(title, bodyHTML, buttons){
+let modalOnClose=null,lastFocus=null;
+function openModal(title,bodyHTML,buttons){
   lastFocus=document.activeElement;
+  const m=$("#modal");m.classList.remove("closing");
   $("#modal-title").textContent=title;
   $("#modal-body").innerHTML=bodyHTML;
-  const foot=$("#modal-foot"); foot.innerHTML="";
+  const foot=$("#modal-foot");foot.innerHTML="";
   (buttons||[{label:"知道了"}]).forEach(b=>{
     const btn=document.createElement("button");
     btn.className="btn"+(b.primary?" primary":"");
     btn.textContent=b.label;
-    btn.onclick=()=>{ sfx.click(); if(b.onClick) b.onClick(); if(!b.keep) closeModal(); };
+    btn.onclick=()=>{sfx.click();if(b.onClick)b.onClick();if(!b.keep)closeModal();};
     foot.appendChild(btn);
   });
   $("#modal-back").classList.add("on");
-  const first=$("#modal-foot .btn")||$("#modal-close");
-  setTimeout(()=>first.focus(),30);
+  setTimeout(()=>{const f=$("#modal-foot .btn")||$("#modal-close");f.focus();},40);
 }
 function closeModal(){
-  $("#modal-back").classList.remove("on");
-  if(modalOnClose){ const f=modalOnClose; modalOnClose=null; f(); }
-  if(lastFocus && lastFocus.focus) lastFocus.focus();
+  const back=$("#modal-back");
+  if(!back.classList.contains("on"))return;
+  $("#modal").classList.add("closing");
+  setTimeout(()=>{back.classList.remove("on");$("#modal").classList.remove("closing");},REDUCED?0:150);
+  if(modalOnClose){const f=modalOnClose;modalOnClose=null;f();}
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
 }
-const modalOpen = () => $("#modal-back").classList.contains("on");
-$("#modal-close").onclick=()=>{ sfx.click(); closeModal(); };
-$("#modal-back").addEventListener("click",e=>{ if(e.target.id==="modal-back") closeModal(); });
+const modalOpen=()=>$("#modal-back").classList.contains("on");
+$("#modal-close").onclick=()=>{sfx.click();closeModal();};
+$("#modal-back").addEventListener("click",e=>{if(e.target.id==="modal-back")closeModal();});
 
 /* ---------- 反馈特效 ---------- */
 function rippleAt(xPct,yPct){
-  const stage=$("#stage"), r=document.createElement("div");
-  r.className="ripple"; r.style.left=xPct+"%"; r.style.top=yPct+"%";
-  stage.appendChild(r); setTimeout(()=>r.remove(),600);
+  const r=document.createElement("div");
+  r.className="ripple";r.style.left=xPct+"%";r.style.top=yPct+"%";
+  $("#stage").appendChild(r);setTimeout(()=>r.remove(),600);
 }
 function burst(xPct,yPct){
-  const stage=$("#stage"), colors=["#f2b755","#49a5a9","#e9c46a","#a583c4"];
-  for(let i=0;i<16;i++){
-    const p=document.createElement("div"); p.className="burst";
-    p.style.left=xPct+"%"; p.style.top=yPct+"%";
+  if(REDUCED)return;
+  const colors=["#f2b755","#49a5a9","#e9c46a","#a583c4","#f6e3bb"];
+  for(let i=0;i<18;i++){
+    const p=document.createElement("div");p.className="burst";
+    p.style.left=xPct+"%";p.style.top=yPct+"%";
     p.style.background=colors[i%colors.length];
-    stage.appendChild(p);
-    const ang=Math.random()*Math.PI*2, dist=36+Math.random()*70;
-    p.animate([
-      {transform:"translate(0,0) scale(1)",opacity:1},
-      {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist+26}px) scale(.3)`,opacity:0}
-    ],{duration:620+Math.random()*320,easing:"cubic-bezier(.16,1,.3,1)"})
-     .onfinish=()=>p.remove();
+    $("#stage").appendChild(p);
+    const ang=Math.random()*Math.PI*2,dist=38+Math.random()*76;
+    p.animate([{transform:"translate(0,0) scale(1)",opacity:1},
+      {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist+28}px) scale(.3)`,opacity:0}],
+      {duration:640+Math.random()*340,easing:"cubic-bezier(.16,1,.3,1)"}).onfinish=()=>p.remove();
   }
 }
 function errorFx(){
-  const f=$("#flash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
-  const st=$("#stage"); st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake");
+  const f=$("#flash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on");
+  const st=$("#stage");st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake");
   sfx.error();
 }
 
-/* ============================================================
-   场景绘制：三间房均为程序化 SVG（暖调绘本风）
-   墙面/地板/家具分层 + 纸纹滤镜 + 暖光池，热区与画面对齐
-   ============================================================ */
+/* ================================================================
+   场景绘制：三间房程序化 SVG，1600×1000 坐标系（与 16:10 舞台一致）
+   分层：墙面→护墙板→地板透视→地毯→家具→光池→纸纹
+   ================================================================ */
 function svgDefs(){
   return `<defs>
-    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.06 0"/>
-      <feComposite operator="over" in2="SourceGraphic"/></filter>
-    <linearGradient id="wallHall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8fa8b5"/><stop offset="1" stop-color="#6d8797"/></linearGradient>
-    <linearGradient id="wallStudy" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9db08c"/><stop offset="1" stop-color="#7c8f6c"/></linearGradient>
-    <linearGradient id="wallBelfry" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a89a8c"/><stop offset="1" stop-color="#857768"/></linearGradient>
-    <linearGradient id="floorOak" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#b07f52"/><stop offset="1" stop-color="#7d5636"/></linearGradient>
-    <linearGradient id="floorStone" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9a8d7d"/><stop offset="1" stop-color="#6e6152"/></linearGradient>
-    <linearGradient id="woodCab" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#6b4c39"/><stop offset=".5" stop-color="#7d5a42"/><stop offset="1" stop-color="#54382a"/></linearGradient>
-    <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="skyDome" cx=".5" cy=".35" r=".85">
-      <stop offset="0" stop-color="#4a5a8a"/><stop offset=".6" stop-color="#2e3a63"/><stop offset="1" stop-color="#1d2748"/></radialGradient>
-    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f2c96e"/><stop offset=".5" stop-color="#c8963e"/><stop offset="1" stop-color="#9c6414"/></linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.055 0"/>
+    <feComposite operator="over" in2="SourceGraphic"/></filter>
+  <linearGradient id="wallHall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#93abb8"/><stop offset="1" stop-color="#6d8797"/></linearGradient>
+  <linearGradient id="wallStudy" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a3b58f"/><stop offset="1" stop-color="#7c8f6c"/></linearGradient>
+  <linearGradient id="wallBelfry" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ada093"/><stop offset="1" stop-color="#857768"/></linearGradient>
+  <linearGradient id="floorOak" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#b5855a"/><stop offset="1" stop-color="#7d5636"/></linearGradient>
+  <linearGradient id="floorStone" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9d9081"/><stop offset="1" stop-color="#6e6152"/></linearGradient>
+  <linearGradient id="woodCab" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6b4c39"/><stop offset=".5" stop-color="#82604a"/><stop offset="1" stop-color="#54382a"/></linearGradient>
+  <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5f4330"/><stop offset="1" stop-color="#3c2a20"/></linearGradient>
+  <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/>
+    <stop offset=".55" stop-color="#ffd98a" stop-opacity=".32"/>
+    <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="skyDome" cx=".5" cy=".32" r=".9">
+    <stop offset="0" stop-color="#4d5f94"/><stop offset=".6" stop-color="#2e3a63"/><stop offset="1" stop-color="#1d2748"/></radialGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f6d488"/><stop offset=".5" stop-color="#c8963e"/><stop offset="1" stop-color="#9c6414"/></linearGradient>
+  <linearGradient id="glassPane" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d9ecec" stop-opacity=".5"/><stop offset=".5" stop-color="#bcd8da" stop-opacity=".18"/>
+    <stop offset="1" stop-color="#d9ecec" stop-opacity=".38"/></linearGradient>
+  <radialGradient id="dawnGlow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fff3cf"/><stop offset=".6" stop-color="#ffe0a0"/><stop offset="1" stop-color="#f2b755"/></radialGradient>
   </defs>`;
 }
 const R=(x,y,w,h,fill,rx=0,extra="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const C=(cx,cy,r,fill,extra="")=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+const E=(cx,cy,rx,ry,fill,extra="")=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
 const P=(d,fill,extra="")=>`<path d="${d}" fill="${fill}" ${extra}/>`;
 const L=(x1,y1,x2,y2,stroke,w=3,extra="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
 const T=(x,y,txt,size,fill,anchor="middle",family="serif",extra="")=>
   `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-family="${family}" ${extra}>${txt}</text>`;
+const shadow=(cx,cy,rx,ry=30)=>E(cx,cy,rx,ry,"rgba(42,29,20,.3)");
+const rivets=(pts,r=6)=>pts.map(([x,y])=>C(x,y,r,"url(#brass)",'stroke="#8a5f1c" stroke-width="1.6"')).join("");
 
+/* 三层火焰：外焰橙红摇曳 / 中焰金黄反相 / 内核暖白 + 呼吸光池 */
 function flame(x,y,s=1,cls=""){
   return `<g class="flame ${cls}" style="transform-origin:${x}px ${y}px">
-    <ellipse cx="${x}" cy="${y-26*s}" rx="${17*s}" ry="${30*s}" fill="#e06a2b" opacity=".85"/>
-    <ellipse cx="${x}" cy="${y-20*s}" rx="${11*s}" ry="${22*s}" fill="#f2a93b"/>
-    <ellipse cx="${x}" cy="${y-13*s}" rx="${5.5*s}" ry="${12*s}" fill="#ffe9b0"/></g>`;
+    <path d="M${x} ${y-58*s} Q${x+19*s} ${y-24*s} ${x+13*s} ${y-4*s} Q${x} ${y+4*s} ${x-13*s} ${y-4*s} Q${x-19*s} ${y-24*s} ${x} ${y-58*s}Z" fill="#e06a2b" opacity=".88"/>
+    <path d="M${x} ${y-42*s} Q${x+12*s} ${y-18*s} ${x+8*s} ${y-3*s} Q${x} ${y+2*s} ${x-8*s} ${y-3*s} Q${x-12*s} ${y-18*s} ${x} ${y-42*s}Z" fill="#f2a93b"/>
+    <ellipse cx="${x}" cy="${y-13*s}" rx="${5.2*s}" ry="${11.5*s}" fill="#fff3cf"/></g>`;
 }
-function candle(x,y,s=1){
-  return `${C(x,y-38*s,58*s,"url(#lampGlow)")}
-    ${R(x-9*s,y-16*s,18*s,34*s,"#f3e6cb",4*s)}${R(x-15*s,y+16*s,30*s,7*s,"url(#brass)",3*s)}
-    ${L(x,y-16*s,x,y-24*s,"#2a1d14",2.4*s)}${flame(x,y-22*s,.72*s,"flame2")}`;
+function candle(x,y,s=1,cls="flame2"){
+  return `${C(x,y-40*s,62*s,"url(#lampGlow)",'class="breathe"')}
+    ${E(x,y+22*s,26*s,7*s,"rgba(42,29,20,.28)")}
+    ${R(x-10*s,y-16*s,20*s,36*s,"#f3e6cb",5*s)}
+    ${P(`M${x-10*s} ${y-8*s} q3 ${12*s} 6 ${4*s} q3 ${10*s} 7 ${2*s} q4 ${8*s} 7 ${-2*s} l0 ${-10*s} l${-20*s} 0Z`,"#e5d2ae")}
+    ${R(x-17*s,y+18*s,34*s,8*s,"url(#brass)",4*s)}
+    ${P(`M${x+14*s} ${y+16*s} q${16*s} ${2*s} ${13*s} ${-9*s}`,"none",`stroke="#b98234" stroke-width="${3.4*s}" fill="none"`)}
+    ${L(x,y-16*s,x,y-25*s,"#2a1d14",2.6*s)}${flame(x,y-23*s,.74*s,cls)}`;
 }
 function wallLamp(x,y){
-  return `${C(x,y,95,"url(#lampGlow)")}
-    ${P(`M${x} ${y+52} Q${x+4} ${y+18} ${x} ${y-6}`,"none",'stroke="#8a5f1c" stroke-width="7" fill="none"')}
-    ${P(`M${x-24} ${y-4} L${x+24} ${y-4} L${x+14} ${y-34} L${x-14} ${y-34} Z`,"url(#brass)")}
-    ${flame(x,y-30,.8)}`;
+  return `${C(x,y-8,104,"url(#lampGlow)",'class="breathe"')}
+    ${P(`M${x} ${y+58} Q${x+6} ${y+20} ${x} ${y-4}`,"none",'stroke="#8a5f1c" stroke-width="7" fill="none"')}
+    ${C(x,y+62,10,"url(#brass)",'stroke="#8a5f1c" stroke-width="2"')}
+    ${P(`M${x-26} ${y-2} L${x+26} ${y-2} L${x+15} ${y-36} L${x-15} ${y-36} Z`,"url(#brass)",'stroke="#8a5f1c" stroke-width="2"')}
+    ${R(x-4,y-46,8,12,"#f3e6cb",3)}${flame(x,y-42,.82)}`;
 }
-function roomShell(wallGrad,floorGrad,wainscot="#e8dcc0"){
+function roomShell(wallGrad,floorGrad,wainscot="#e8dcc0",stone=false){
   let planks="";
-  for(let i=0;i<9;i++) planks+=L(60+i*185,1000,430+i*95,700,"rgba(60,38,22,.28)",3);
+  if(stone){
+    for(let rI=0;rI<4;rI++)planks+=L(0,760+rI*72,1600,760+rI*72,"rgba(60,48,38,.35)",4);
+    for(let i=0;i<9;i++)planks+=L(40+i*190,1000,430+i*92,700,"rgba(60,48,38,.3)",4);
+  }else{
+    for(let i=0;i<9;i++)planks+=L(40+i*190,1000,430+i*92,700,"rgba(60,38,22,.3)",3);
+    for(let rI=0;rI<3;rI++)planks+=L(0,792+rI*84,1600,792+rI*84,"rgba(60,38,22,.16)",3);
+  }
   let panels="";
-  for(let i=0;i<6;i++) panels+=R(70+i*258,540,205,128,"none",8,'stroke="rgba(90,64,48,.4)" stroke-width="4"');
+  for(let i=0;i<6;i++){
+    panels+=R(66+i*258,538,208,130,"none",9,'stroke="rgba(90,64,48,.42)" stroke-width="4"')
+      +R(82+i*258,552,176,102,"none",7,'stroke="rgba(255,250,240,.35)" stroke-width="2"');
+  }
+  let trim="";
+  for(let i=0;i<40;i++)trim+=C(24+i*40,503,4.5,"rgba(90,64,48,.5)");
   return `${R(0,0,1600,700,wallGrad)}
-    ${R(0,505,1600,195,wainscot)}${R(0,495,1600,16,"#6b4c39")}${panels}
+    ${R(0,505,1600,195,wainscot)}${R(0,493,1600,17,"#6b4c39")}${trim}${panels}
     ${P("M0 700 L1600 700 L1600 1000 L0 1000 Z",floorGrad)}${planks}
-    ${R(0,692,1600,10,"rgba(47,34,27,.35)")}
+    ${R(0,690,1600,12,"rgba(47,34,27,.38)")}
     <rect width="1600" height="1000" fill="transparent" filter="url(#grain)" opacity=".5"/>`;
 }
 function rug(cx,cy,rx,ry,color,inner){
-  return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${color}"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.8}" ry="${ry*.74}" fill="none" stroke="${inner}" stroke-width="6" stroke-dasharray="16 10"/>
-    <ellipse cx="${cx}" cy="${cy}" rx="${rx*.42}" ry="${ry*.4}" fill="${inner}" opacity=".5"/>`;
+  let fringe="";
+  for(let i=-8;i<=8;i++)fringe+=L(cx+i*rx/9,cy+ry*.92,cx+i*rx/9,cy+ry*1.06,inner,3);
+  return `${E(cx,cy+8,rx,ry,"rgba(42,29,20,.28)")}
+    ${E(cx,cy,rx,ry,color)}
+    ${E(cx,cy,rx*.86,ry*.8,"none",`stroke="${inner}" stroke-width="5" stroke-dasharray="18 11"`)}
+    ${E(cx,cy,rx*.62,ry*.58,"none",`stroke="${inner}" stroke-width="3" opacity=".75"`)}
+    ${E(cx,cy,rx*.4,ry*.38,inner,'opacity=".42"')}
+    ${P(`M${cx} ${cy-ry*.3} l${rx*.09} ${ry*.3} l${-rx*.09} ${ry*.3} l${-rx*.09} ${-ry*.3}Z`,inner,'opacity=".65"')}
+    ${fringe}`;
 }
 function starField(x,y,w,h,n,seed=7){
   let out="",s=seed;
-  const rnd=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+  const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
   for(let i=0;i<n;i++){
-    const sx=x+rnd()*w, sy=y+rnd()*h, r=1.6+rnd()*2.6;
+    const sx=x+rnd()*w,sy=y+rnd()*h,r=1.5+rnd()*2.7;
     out+=`<circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${r.toFixed(1)}" fill="#ffe9b0" class="twinkle" style="animation-delay:${(rnd()*2.4).toFixed(1)}s"/>`;
+    if(rnd()>.86)out+=P(`M${sx} ${sy-8} l2 6 6 2-6 2-2 6-2-6-6-2 6-2z`,"#ffe9b0",'class="twinkle"');
   }
   return out;
 }
-function booksRow(x,y,n,w=34,h=118){
-  const cols=["#b8444b","#2b7a7e","#d98f2b","#78559a","#4a6b8a","#8a5a3b","#5d7a4a"];
+function booksRow(x,y,n,w=34,h=118,seed=0){
+  const cols=["#b8444b","#2b7a7e","#d98f2b","#78559a","#4a6b8a","#8a5a3b","#5d7a4a","#7a3040"];
   let out="";
   for(let i=0;i<n;i++){
-    const bh=h-((i*37)%26), bx=x+i*(w+5);
-    out+=R(bx,y-bh,w,bh,cols[i%cols.length],4)
-      +R(bx+5,y-bh+12,w-10,5,"#f2c96e")+R(bx+5,y-22,w-10,5,"#f2c96e")
-      +C(bx+w/2,y-bh/2,6,"rgba(251,244,228,.75)");
+    const bh=h-(((i+seed)*37)%28),bx=x+i*(w+5),lean=(i===n-1&&n>5)?` transform="rotate(7 ${bx+w} ${y})"`:"";
+    out+=`<g${lean}>${R(bx,y-bh,w,bh,cols[(i+seed)%cols.length],4,'stroke="rgba(42,29,20,.35)" stroke-width="1.6"')}
+      ${R(bx+5,y-bh+13,w-10,5,"#f2c96e")}${R(bx+5,y-24,w-10,5,"#f2c96e")}
+      ${R(bx+8,y-bh+30,w-16,26,"rgba(251,244,228,.85)",3)}
+      ${C(bx+w/2,y-bh+43,5.5,"#b98234")}
+      ${i%3===0?P(`M${bx+w-9} ${y-bh+58} l0 30 l-5 -7 l-5 7 l0 -30Z`,"#b8444b"):""}</g>`;
   }
   return out;
 }
 function bottle(x,y,s,color){
-  return `${P(`M${x-13*s} ${y} L${x-13*s} ${y-34*s} Q${x-13*s} ${y-46*s} ${x-5*s} ${y-52*s} L${x-5*s} ${y-66*s} L${x+5*s} ${y-66*s} L${x+5*s} ${y-52*s} Q${x+13*s} ${y-46*s} ${x+13*s} ${y-34*s} L${x+13*s} ${y} Z`,color,'stroke="rgba(42,29,20,.45)" stroke-width="2"')}
-    ${R(x-6*s,y-76*s,12*s,11*s,"#c8a165",3*s)}
-    ${P(`M${x-8*s} ${y-8*s} Q${x} ${y-15*s} ${x+8*s} ${y-8*s} L${x+8*s} ${y-2*s} L${x-8*s} ${y-2*s} Z`,"rgba(255,255,255,.5)")}
-    ${L(x-7*s,y-44*s,x-7*s,y-16*s,"rgba(255,255,255,.65)",3*s)}`;
+  return `${E(x,y+3,15*s,4.5*s,"rgba(42,29,20,.25)")}
+    ${P(`M${x-13*s} ${y} L${x-13*s} ${y-34*s} Q${x-13*s} ${y-47*s} ${x-5*s} ${y-53*s} L${x-5*s} ${y-67*s} L${x+5*s} ${y-67*s} L${x+5*s} ${y-53*s} Q${x+13*s} ${y-47*s} ${x+13*s} ${y-34*s} L${x+13*s} ${y} Z`,color,'stroke="rgba(42,29,20,.5)" stroke-width="2"')}
+    ${R(x-6.5*s,y-78*s,13*s,12*s,"#c8a165",3.5*s,'stroke="#8a6a45" stroke-width="1.6"')}
+    ${P(`M${x-9*s} ${y-9*s} Q${x} ${y-16*s} ${x+9*s} ${y-9*s} L${x+9*s} ${y-2*s} L${x-9*s} ${y-2*s} Z`,"rgba(255,255,255,.5)")}
+    ${L(x-7.5*s,y-45*s,x-7.5*s,y-17*s,"rgba(255,255,255,.7)",3.2*s)}
+    ${C(x+4*s,y-28*s,2.6*s,"rgba(255,255,255,.65)")}${C(x-2*s,y-20*s,1.9*s,"rgba(255,255,255,.55)")}`;
+}
+function gearShape(cx,cy,r,teeth=8,cls="",fill="#c8963e"){
+  let teethSvg="";
+  for(let i=0;i<teeth;i++){
+    const a=i*2*Math.PI/teeth;
+    teethSvg+=R(cx+Math.cos(a)*r*.92-r*.17,cy+Math.sin(a)*r*.92-r*.17,r*.34,r*.34,fill,r*.08,
+      `stroke="#8a5f1c" stroke-width="2" transform="rotate(${i*360/teeth} ${cx+Math.cos(a)*r*.92} ${cy+Math.sin(a)*r*.92})"`);
+  }
+  return `<g class="${cls}" style="transform-origin:${cx}px ${cy}px">${teethSvg}
+    ${C(cx,cy,r*.82,fill,'stroke="#8a5f1c" stroke-width="3.5"')}
+    ${C(cx,cy,r*.52,"none",'stroke="rgba(138,95,28,.65)" stroke-width="3" stroke-dasharray="6 7"')}
+    ${C(cx,cy,r*.3,"#f3e6cb",'stroke="#8a5f1c" stroke-width="3"')}</g>`;
+}
+function symIcon(id,x,y,s){
+  return `<g transform="translate(${x-s/2},${y-s/2}) scale(${s/48})">${ICONS[id].replace(/<\/?svg[^>]*>/g,"")}</g>`;
+}
+function plaque(x,y,w,txt,fill="#f3e6cb"){
+  return `${R(x-w/2,y-19,w,34,"rgba(47,34,27,.78)",17,'stroke="rgba(242,183,85,.55)" stroke-width="1.6"')}
+    ${T(x,y+4,txt,20,fill)}`;
 }
 
-/* ---------- 炼金书房 ---------- */
+/* ---------- 炼金书房：鼠尾草绿墙 / 书架墙 / 药柜 / 书桌 ---------- */
 function sceneStudy(){
   const f=S.flags;
   return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="炼金书房">
   ${svgDefs()}${roomShell("url(#wallStudy)","url(#floorOak)")}
-  ${rug(800,878,520,86,"#7a3040","#c8963e")}
-  ${wallLamp(120,215)}${wallLamp(1480,215)}
-  <!-- 书架墙 -->
-  ${R(150,120,430,392,"#54382a",10)}${R(168,138,394,356,"#3c2a20",8)}
-  ${booksRow(190,268,9)}${R(180,268,370,12,"#6b4c39")}
-  ${booksRow(190,408,6)}${bottle(478,408,1.05,"#7fb3b8")}${bottle(520,408,.85,"#a583c4")}
-  ${R(180,408,370,12,"#6b4c39")}
-  ${booksRow(190,494,10,32,72)}
-  <!-- 沙漏与地球仪 -->
-  <g>${R(648,428,86,12,"url(#brass)",5)}${R(648,540,86,12,"url(#brass)",5)}
-    ${P("M662 440 Q691 492 662 540 L720 540 Q691 492 720 440 Z","rgba(220,238,240,.55)",'stroke="#8a6a45" stroke-width="3"')}
-    ${P("M672 528 L710 528 L691 500 Z","#e9c46a")}${L(691,492,691,524,"#e9c46a",3)}
-    ${R(654,440,7,100,"#8a5f1c")}${R(721,440,7,100,"#8a5f1c")}</g>
-  <g>${C(838,462,62,"#e5d2ae",'stroke="#8a6a45" stroke-width="3"')}
-    ${P("M800 430 Q838 408 866 438 Q842 462 812 452 Q792 444 800 430Z","#7c9a6c")}
-    ${P("M818 486 Q852 474 872 494 Q846 516 820 504Z","#b07f52")}
-    ${P("M776 462 A62 62 0 0 1 900 462","none",'stroke="#b98234" stroke-width="5" fill="none"')}
-    ${R(822,524,32,14,"#6b4c39")}${R(796,538,84,12,"#54382a",4)}</g>
-  <!-- 药柜 -->
+  ${rug(800,884,540,88,"#7a3040","#c8963e")}
+  ${wallLamp(112,222)}${wallLamp(1490,222)}
+  ${shadow(365,530,240,22)}${shadow(1196,540,215,22)}
+  <!-- 书架墙：拱形壁龛 + 三层典籍 + 药瓶 -->
   <g>
-    ${R(1010,128,372,404,"url(#woodCab)",14)}${R(1028,146,336,368,"#3c2a20",10)}
-    ${R(1044,162,142,200,"rgba(190,220,222,.35)",8,'stroke="#8a6a45" stroke-width="4"')}
-    ${R(1206,162,142,200,"rgba(190,220,222,.35)",8,'stroke="#8a6a45" stroke-width="4"')}
-    ${bottle(1082,340,1.5,"#49a5a9")}${bottle(1140,340,1.25,"#b8444b")}
-    ${bottle(1246,340,1.4,"#78559a")}${bottle(1306,340,1.15,"#d98f2b")}
-    ${R(1044,382,304,116, f.cabinet?"#2c1f18":"#54382a",8,'stroke="#8a6a45" stroke-width="3"')}
+    ${P("M138 512 L138 210 A227 128 0 0 1 592 210 L592 512 Z","#54382a")}
+    ${P("M156 500 L156 222 A209 112 0 0 1 574 222 L574 500 Z","#3c2a20")}
+    ${booksRow(186,300,9,34,122,1)}${R(172,300,386,13,"#6b4c39",4)}
+    ${booksRow(186,428,6,34,112,3)}${bottle(452,428,1.15,"#7fb3b8")}${bottle(498,428,.92,"#a583c4")}${bottle(536,428,1.02,"#d98f2b")}
+    ${R(172,428,386,13,"#6b4c39",4)}
+    ${booksRow(186,500,7,32,58,5)}
+    <g>${R(452,452,86,10,"url(#brass)",4)}${R(452,494,86,10,"url(#brass)",4)}
+      ${P("M465 462 Q495 478 465 494 L525 494 Q495 478 525 462 Z","rgba(220,238,240,.6)",'stroke="#8a6a45" stroke-width="2.6"')}
+      ${P("M478 490 L512 490 L495 476 Z","#e9c46a")}
+      ${L(495,470,495,488,"#e9c46a",3,'stroke-dasharray="4 3" class="sand"')}</g>
+    ${rivets([[160,240],[570,240],[160,492],[570,492]],6)}
+  </g>
+  <!-- 沙漏与地球仪（书架右侧小台） -->
+  <g>
+    ${R(616,552,300,18,"#6b4c39",6)}${R(640,570,26,86,"#54382a")}${R(866,570,26,86,"#54382a")}
+    <g>${R(648,420,88,12,"url(#brass)",5)}${R(648,540,88,12,"url(#brass)",5)}
+      ${P("M662 432 Q692 486 662 540 L722 540 Q692 486 722 432 Z","rgba(220,238,240,.55)",'stroke="#8a6a45" stroke-width="3"')}
+      ${P("M671 528 L713 528 L692 498 Z","#e9c46a")}${E(692,444,17,7,"#e9c46a")}
+      ${L(692,484,692,522,"#e9c46a",3,'stroke-dasharray="5 4" class="sand"')}
+      ${R(654,432,7,108,"#8a5f1c")}${R(723,432,7,108,"#8a5f1c")}
+      ${C(657,426,7,"url(#brass)")}${C(727,426,7,"url(#brass)")}</g>
+    <g>${C(824,462,64,"#e5d2ae",'stroke="#8a6a45" stroke-width="3"')}
+      ${P("M784 428 Q824 404 854 436 Q828 462 796 450 Q774 442 784 428Z","#7c9a6c")}
+      ${P("M804 488 Q840 474 862 496 Q834 520 806 506Z","#b07f52")}
+      ${P("M846 430 Q868 448 862 472 Q846 460 846 430Z","#5d7a4a")}
+      ${P("M760 462 A64 64 0 0 1 888 462","none",'stroke="#b98234" stroke-width="5" fill="none"')}
+      ${E(824,462,30,64,"none",'stroke="rgba(138,106,69,.55)" stroke-width="2.4"')}
+      ${L(760,462,888,462,"rgba(138,106,69,.55)",2.4)}
+      ${R(808,526,32,14,"#6b4c39")}${R(780,540,88,12,"#54382a",4)}
+      ${C(800,432,13,"rgba(255,255,255,.4)")}</g>
+  </g>
+  <!-- 药柜：冠顶 + 双玻璃门 + 瓶阵 + 上锁下柜 -->
+  <g>
+    ${P("M986 132 L1406 132 L1364 90 L1028 90 Z","#54382a")}
+    ${C(1196,86,13,"url(#brass)",'stroke="#8a5f1c" stroke-width="2.4"')}
+    ${R(1006,128,380,410,"url(#woodCab)",14,'stroke="#3c2a20" stroke-width="3"')}
+    ${R(1024,146,344,374,"#3c2a20",10)}
+    ${R(1040,160,146,204,"url(#glassPane)",8,'stroke="#8a6a45" stroke-width="4"')}
+    ${R(1206,160,146,204,"url(#glassPane)",8,'stroke="#8a6a45" stroke-width="4"')}
+    ${bottle(1080,346,1.55,"#49a5a9")}${bottle(1140,346,1.28,"#b8444b")}
+    ${bottle(1248,346,1.45,"#78559a")}${bottle(1310,346,1.18,"#d98f2b")}
+    ${L(1052,176,1118,330,"rgba(255,255,255,.4)",9)}${L(1218,176,1284,330,"rgba(255,255,255,.4)",9)}
+    ${R(1040,382,312,120,f.cabinet?"#2c1f18":"#54382a",8,'stroke="#8a6a45" stroke-width="3"')}
     ${f.cabinet
-      ? `${C(1150,440,26,"#a583c4", 'stroke="#5d4480" stroke-width="3"')}${T(1252,452,"手记 · 紫晶",24,"#e5d2ae")}`
-      : `${C(1196,428,17,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}${R(1189,440,14,24,"#8a5f1c",5)}${T(1196,492,"上锁的药柜",23,"#e5d2ae")}`}
-    ${C(1036,154,7,"url(#brass)")}${C(1356,154,7,"url(#brass)")}
-    ${C(1036,506,7,"url(#brass)")}${C(1356,506,7,"url(#brass)")}
-    ${P("M990 128 L1402 128 L1362 92 L1030 92 Z","#54382a")}
+      ? `${C(1136,442,30,"#a583c4",'stroke="#46305f" stroke-width="3"')}
+         ${P("M1136 420 L1154 442 L1136 464 L1118 442Z","#c9aee0")}
+         ${R(1196,406,128,72,"#f3e6cb",6,'transform="rotate(-3 1260 442)"')}
+         ${L(1212,426,1308,420,"#b39b78",3)}${L(1214,442,1296,436,"#b39b78",3)}${L(1216,458,1278,452,"#b39b78",3)}
+         ${plaque(1196,532,230,"药柜已开 · 手记与紫晶")}`
+      : `${C(1196,428,19,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+         ${C(1196,424,5,"#3c2a20")}${R(1191,428,10,17,"#3c2a20",4)}
+         ${P("M1178 412 A19 19 0 0 1 1214 412","none",'stroke="#c8963e" stroke-width="6" fill="none"')}
+         ${plaque(1196,486,190,"上锁的药柜")}`}
+    ${rivets([[1032,154],[1360,154],[1032,512],[1360,512]],7)}
+    ${C(1192,262,8,"url(#brass)")}${C(1200,262,8,"url(#brass)")}
   </g>
-  <!-- 书桌 -->
+  <!-- 书桌：抽屉 / 手稿 / 蜡烛 / 墨水瓶羽毛笔 / 怀表链 -->
   <g>
-    <ellipse cx="560" cy="856" rx="330" ry="34" fill="rgba(42,29,20,.3)"/>
-    ${R(268,640,584,34,"#7d5a42",8)}${R(268,640,584,12,"#966f4f",6)}
-    ${R(292,674,44,168,"#54382a")}${R(784,674,44,168,"#54382a")}
-    ${R(368,688,384,74,"#6b4c39",8,'stroke="#4a3326" stroke-width="3"')}
-    ${R(368,772,384,58,"#5f4330",8,'stroke="#4a3326" stroke-width="3"')}
-    ${C(560,725,13,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
-    ${C(560,801,11,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
-    ${f.desk?T(560,640,"抽屉已打开",21,"#f3e6cb"):""}
-    ${R(356,584,150,58,"#f3e6cb",5,'transform="rotate(-4 431 613)"')}
-    ${L(376,600,486,592,"#b39b78",3)}${L(378,616,470,608,"#b39b78",3)}${L(380,632,452,625,"#b39b78",3)}
-    ${candle(742,624,1.05)}
-    ${P("M620 632 Q648 606 676 632 L668 644 Q648 628 628 644 Z","#2b7a7e")}
-    ${C(648,618,10,"#22303a")}
+    ${shadow(560,858,345,34)}
+    ${R(262,638,596,36,"#7d5a42",8)}${R(262,638,596,13,"#9c7350",6)}
+    ${R(288,674,46,170,"#54382a")}${R(786,674,46,170,"#54382a")}
+    ${R(288,826,46,18,"#3c2a20")}${R(786,826,46,18,"#3c2a20")}
+    ${R(366,688,388,76,"#6b4c39",8,'stroke="#4a3326" stroke-width="3"')}
+    ${R(366,774,388,58,"#5f4330",8,'stroke="#4a3326" stroke-width="3"')}
+    ${R(382,700,356,52,"none",6,'stroke="rgba(243,230,203,.35)" stroke-width="2.4"')}
+    ${C(560,726,14,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${C(560,803,12,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${f.desk?plaque(560,622,190,"抽屉已打开 · 字条"):""}
+    <g transform="rotate(-4 431 613)">
+      ${R(352,580,158,62,"#f3e6cb",5,'stroke="#cbb28a" stroke-width="2"')}
+      ${L(372,598,490,598,"#b39b78",3)}${L(372,614,474,614,"#b39b78",3)}${L(372,630,452,630,"#b39b78",3)}
+      ${C(486,588,9,"none",'stroke="#b8444b" stroke-width="2.6"')}</g>
+    ${candle(748,622,1.08)}
+    <g>${R(612,606,44,36,"#22303a",7,'stroke="#10181f" stroke-width="2"')}
+      ${E(634,606,17,7,"#10181f")}${C(634,622,9,"#2b7a7e")}
+      ${P("M640 604 Q676 556 706 548 Q688 592 652 612Z","#fbf4e4",'stroke="#cbb28a" stroke-width="2"')}
+      ${L(642,606,700,554,"#b39b78",2.4)}</g>
+    <g>${P("M300 640 Q360 676 430 648","none",'stroke="#c8963e" stroke-width="3.4" stroke-dasharray="1 7" stroke-linecap="round" fill="none"')}
+      ${C(448,646,19,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+      ${C(448,646,13,"#fbf4e4")}${L(448,646,448,637,"#2a1d14",2.6)}${L(448,646,455,650,"#2b7a7e",2.2)}</g>
+    ${booksRow(486,638,3,26,52,2)}
   </g>
-  <!-- 月光拭布（桌边） -->
-  ${has("silk_cloth")||f.lens?"":`<g>${P("M902 612 Q952 588 1002 612 L992 662 Q952 682 912 662 Z","#bfe0dc",'stroke="#2b7a7e" stroke-width="3"')}
-    ${P("M922 624 Q952 610 982 624 M926 644 Q952 632 978 644","none",'stroke="#49a5a9" stroke-width="3" fill="none"')}
-    ${T(952,700,"月光拭布",21,"#2b5a5e")}</g>`}
+  <!-- 月光拭布 -->
+  ${has("silk_cloth")||f.lens?"":`<g>
+    ${shadow(952,676,62,12)}
+    ${P("M898 610 Q952 584 1006 610 L994 664 Q952 686 910 664 Z","#bfe0dc",'stroke="#164447" stroke-width="3"')}
+    ${P("M918 622 Q952 606 986 622 M922 644 Q952 630 982 644","none",'stroke="#2b7a7e" stroke-width="3" fill="none"')}
+    ${P("M952 618l2.6 6.4 6.4 2.6-6.4 2.6L952 636l-2.6-6.4-6.4-2.6 6.4-2.6z","#b98234")}
+    ${plaque(952,706,150,"月光拭布")}</g>`}
+  <!-- 墙面小物：星图卷轴 / 吊挂药草 / 铜盘 -->
+  <g>
+    ${R(620,150,250,168,"#f3e6cb",8,'stroke="#8a6a45" stroke-width="3" transform="rotate(-1.5 745 234)"')}
+    ${C(745,222,52,"none",'stroke="#b98234" stroke-width="3"')}
+    ${C(745,222,34,"none",'stroke="#2b7a7e" stroke-width="2.4" stroke-dasharray="5 6"')}
+    ${P("M745 186l5 13 13 5-13 5-5 13-5-13-13-5 13-5z","#d98f2b")}
+    ${starField(640,168,210,130,14,53)}
+    ${T(745,302,"星 轨 图",20,"#5c4635")}
+    ${R(606,138,278,14,"#6b4c39",7)}${R(606,316,278,14,"#6b4c39",7)}
+  </g>
+  <g class="sway" style="transform-origin:1462px 60px">
+    ${L(1462,58,1462,150,"#8a6a45",4)}
+    ${[0,1,2].map(i=>P(`M1462 150 Q${1426+i*8} ${196+i*26} ${1438+i*10} ${238+i*30} Q1462 ${214+i*28} 1462 150Z`,"#5d7a4a")).join("")}
+    ${[0,1,2].map(i=>P(`M1462 150 Q${1498-i*8} ${196+i*26} ${1486-i*10} ${238+i*30} Q1462 ${214+i*28} 1462 150Z`,"#7c9a6c")).join("")}
+    ${R(1444,140,36,18,"#b8444b",5)}
+  </g>
+  <g>${C(958,252,40,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${C(958,252,29,"none",'stroke="rgba(138,95,28,.7)" stroke-width="2.6" stroke-dasharray="4 6"')}
+    ${P("M958 230l4 10 10 4-10 4-4 10-4-10-10-4 10-4z","#8a5a10")}</g>
+  ${candle(1468,826,.92,"flame3")}
   </svg>`;
 }
 
-/* ---------- 星图大厅 ---------- */
+/* ---------- 星图大厅：雾蓝墙 / 星穹天窗 / 四象画 / 壁炉 / 望远镜 / 铁盒 / 星门 ---------- */
 function sceneHall(){
-  const f=S.flags, order=S.answers.symbolOrder;
-  const symIcon=(id,x,y,s)=>`<g transform="translate(${x-s/2},${y-s/2}) scale(${s/48})">${ICONS[id].replace(/<\/?svg[^>]*>/g,"")}</g>`;
+  const f=S.flags,order=S.answers.symbolOrder;
+  let domeTicks="";
+  for(let i=0;i<=24;i++){const a=Math.PI*i/24;
+    domeTicks+=L(800+Math.cos(a)*338,124-Math.sin(a)*150,800+Math.cos(a)*322,124-Math.sin(a)*140,
+      "rgba(242,201,110,.75)",i%6===0?4:2.2);}
+  let embers="";
+  for(let i=0;i<9;i++)embers+=`<circle cx="${748+i*13}" cy="${606-(i%3)*10}" r="${2.6+(i%3)}" fill="#f2a93b" class="ember" style="animation-delay:${(i*.31).toFixed(2)}s"/>`;
   return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="星图大厅">
-  ${svgDefs()}${roomShell("url(#wallHall)","url(#floorOak)","#e8dcc0")}
-  ${rug(800,884,560,90,"#8a3b34","#e9c46a")}
-  <!-- 天窗星穹 -->
-  <g>${P("M470 118 A330 150 0 0 1 1130 118 Z","url(#skyDome)",'stroke="#b98234" stroke-width="7"')}
-    ${starField(540,26,520,86,42,13)}
-    ${P("M1018 44 A30 30 0 1 0 1042 88 A24 24 0 0 1 1018 44Z","#ffe9b0")}
-    ${L(800,-6,800,118,"rgba(242,201,110,.65)",4)}
-    ${L(600,26,668,118,"rgba(242,201,110,.45)",3)}${L(1000,26,932,118,"rgba(242,201,110,.45)",3)}</g>
-  ${wallLamp(108,250)}${wallLamp(1492,250)}
-  <!-- 星轨四象画作 -->
+  ${svgDefs()}${roomShell("url(#wallHall)","url(#floorOak)")}
+  ${rug(800,888,580,92,"#8a3b34","#e9c46a")}
+  ${E(800,900,150,26,"none",'stroke="rgba(242,201,110,.55)" stroke-width="4"')}
+  ${P("M800 862 l13 26 26 12-26 12-13 26-13-26-26-12 26-12z","rgba(242,201,110,.6)")}
+  <!-- 星穹天窗：24 格黄铜刻度 + 星座连线 + 新月 -->
   <g>
-    ${R(168,176,400,300,"#6b4c39",12)}${R(186,194,364,264,"#f3e6cb",8,'stroke="#b98234" stroke-width="4"')}
-    ${T(368,238,"星 轨 四 象",30,"#3a2617")}
-    ${order.map((id,i)=>symIcon(id,248+i*82,330,62)).join("")}
-    ${order.map((id,i)=>T(248+i*82,404,`${i+1} · ${SYMBOLS.find(s=>s.id===id).name}`,22,"#5c4635")).join("")}
-    ${T(368,442,"星门依此序而开",20,"#846b55")}
+    ${P("M462 124 A338 150 0 0 1 1138 124 Z","url(#skyDome)",'stroke="#b98234" stroke-width="8"')}
+    ${starField(540,20,520,92,46,13)}
+    ${P("M620 84 L688 52 L756 78 L828 40 L902 70","none",'stroke="rgba(255,233,176,.55)" stroke-width="2.2" stroke-dasharray="5 5" fill="none"')}
+    ${[[620,84],[688,52],[756,78],[828,40],[902,70]].map(([x,y])=>C(x,y,4.5,"#ffe9b0")).join("")}
+    ${P("M1014 38 A32 32 0 1 0 1042 88 A25 25 0 0 1 1014 38Z","#ffe9b0")}
+    ${domeTicks}
+    ${L(800,-8,800,124,"rgba(242,201,110,.6)",4)}
+    ${L(598,24,668,124,"rgba(242,201,110,.42)",3)}${L(1002,24,932,124,"rgba(242,201,110,.42)",3)}
+    ${R(446,118,708,16,"#6b4c39",7)}
   </g>
-  <!-- 壁炉 -->
+  ${wallLamp(104,262)}${wallLamp(1496,262)}
+  <!-- 《星轨四象》：双层画框 + 顺序牌 -->
   <g>
-    ${R(640,330,320,330,"#8a6a5a",10)}${R(618,306,364,34,"#6b4c39",8)}
-    ${P("M700 660 L700 470 A100 92 0 0 1 900 470 L900 660 Z","#2c1f18")}
-    ${R(724,600,152,20,"#54382a",9,'transform="rotate(-7 800 610)"')}
-    ${R(724,622,152,20,"#6b4c39",9,'transform="rotate(6 800 632)"')}
-    ${C(800,560,120,"url(#lampGlow)")}
-    ${flame(762,622,1.5)}${flame(806,630,1.85,"flame2")}${flame(848,622,1.35)}
-    ${candle(676,300,.9)}${candle(924,300,.9)}
-    ${T(800,706,"壁炉",21,"#f3e6cb")}
+    ${shadow(368,500,215,20)}
+    ${R(162,168,412,316,"#6b4c39",13,'stroke="#3c2a20" stroke-width="3"')}
+    ${R(178,184,380,284,"#8a5a3b",9)}
+    ${R(190,196,356,260,"#f3e6cb",7,'stroke="#b98234" stroke-width="4"')}
+    ${starField(214,216,308,60,16,41)}
+    ${T(368,244,"星 轨 四 象",31,"#3a2617")}
+    ${L(252,262,484,262,"#cbb28a",2.6)}
+    ${order.map((id,i)=>symIcon(id,248+i*82,332,64)).join("")}
+    ${order.map((id,i)=>`${C(248+i*82,392,17,"#4a3326",'stroke="#d98f2b" stroke-width="2.4"')}
+      ${T(248+i*82,399,String(i+1),19,"#f2b755","middle","Georgia")}
+      ${T(248+i*82,432,SYMBOLS.find(s=>s.id===id).name,21,"#5c4635")}`).join("")}
+    ${rivets([[182,188],[554,188],[182,464],[554,464]],6)}
   </g>
-  <!-- 望远镜 -->
+  <!-- 壁炉：砖缝 / 拱膛 / 三层火焰 / 火星 / 炉台蜡烛 -->
   <g>
-    <ellipse cx="1218" cy="742" rx="168" ry="26" fill="rgba(42,29,20,.3)"/>
-    ${L(1186,560,1108,736,"#54382a",15)}${L(1226,566,1226,742,"#54382a",15)}${L(1262,560,1346,736,"#54382a",15)}
+    ${shadow(800,676,190,24)}
+    ${R(632,322,336,346,"#8a6a5a",11,'stroke="#5f4636" stroke-width="3"')}
+    ${[0,1,2,3,4,5].map(rI=>L(640,378+rI*52,960,378+rI*52,"rgba(70,48,36,.4)",3)).join("")}
+    ${[0,1,2,3].map(cI=>L(706+cI*64,330,706+cI*64,660,"rgba(70,48,36,.3)",3)).join("")}
+    ${R(608,296,384,38,"#6b4c39",9,'stroke="#3c2a20" stroke-width="2.6"')}
+    ${P("M696 668 L696 472 A104 96 0 0 1 904 472 L904 668 Z","#2c1f18",'stroke="#4a3326" stroke-width="4"')}
+    ${E(800,640,104,30,"#7a2d1e",'opacity=".85"')}
+    ${R(720,600,160,21,"#54382a",10,'transform="rotate(-7 800 610)"')}
+    ${R(720,624,160,21,"#6b4c39",10,'transform="rotate(6 800 634)"')}
+    ${C(800,552,132,"url(#lampGlow)",'class="breathe"')}
+    ${flame(758,624,1.55)}${flame(804,634,1.95,"flame2")}${flame(848,624,1.4,"flame3")}
+    ${embers}
+    ${[0,1,2,3,4].map(i=>L(724+i*38,668,724+i*38,584,"#2c1f18",6)).join("")}
+    ${L(706,596,894,596,"#2c1f18",6)}
+    ${candle(668,292,.92)}${candle(932,292,.92,"flame3")}
+    <g>${R(756,238,88,58,"#54382a",7,'stroke="#b98234" stroke-width="3"')}
+      ${P("M800 250l4.6 12.4L817 267l-12.4 4.6L800 284l-4.6-12.4L783 267l12.4-4.6z","#f2b755")}</g>
+    ${plaque(800,706,130,"壁炉")}
+  </g>
+  <!-- 望远镜：黄铜镜筒 / 三脚架 / 目镜状态 -->
+  <g transform="translate(-78,0)">
+    ${shadow(1218,748,180,26)}
+    ${L(1184,562,1102,740,"#54382a",16)}${L(1226,568,1226,746,"#54382a",16)}${L(1264,562,1352,740,"#54382a",16)}
+    ${L(1140,664,1312,664,"#6b4c39",7)}
     <g transform="rotate(-26 1224 500)">
-      ${R(1064,462,330,74,"url(#brass)",34,'stroke="#8a5f1c" stroke-width="3"')}
-      ${R(1064,462,64,74,"#6b4c39",30)}${R(1330,452,52,94,"#54382a",18)}
-      ${C(1356,499,30, f.lens?"#bfe6e2":"#5d6a72",'stroke="#f2c96e" stroke-width="5"')}
+      ${R(1058,460,342,78,"url(#brass)",36,'stroke="#8a5f1c" stroke-width="3"')}
+      ${R(1058,460,66,78,"#6b4c39",30)}
+      ${R(1176,460,16,78,"#8a5a10")}${R(1288,460,14,78,"#8a5a10")}
+      ${R(1332,448,54,102,"#54382a",18,'stroke="#3c2a20" stroke-width="2.6"')}
+      ${C(1359,499,31,f.lens?"#bfe6e2":"#5d6a72",'stroke="#f2c96e" stroke-width="5"')}
+      ${f.lens?`${P("M1359 482l3.6 9.4 9.4 3.6-9.4 3.6-3.6 9.4-3.6-9.4-9.4-3.6 9.4-3.6z","#b98234")}
+        ${C(1348,486,6,"rgba(255,255,255,.75)")}`
+        :`${L(1342,482,1376,516,"rgba(251,244,228,.65)",4)}${L(1376,482,1342,516,"rgba(251,244,228,.65)",4)}`}
+      ${R(1096,474,190,13,"rgba(255,250,240,.5)",6)}
     </g>
-    ${C(1224,566,24,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
-    ${T(1224,792, f.lens?"星镜已装好":"望远镜（缺镜片）",22,"#f3e6cb")}
+    ${C(1224,568,25,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${gearShape(1224,568,17,8)}
+    ${plaque(1224,796,f.lens?210:250,f.lens?"望远镜 · 星镜已装好":"望远镜（缺镜片）")}
   </g>
-  <!-- 三位铁盒 -->
+  <!-- 三位数字铁盒：铆钉 / 拨盘窗 / 校验铭文 -->
   <g>
-    ${R(300,620,250,168,"#4a5a63",14,'stroke="#2c383e" stroke-width="4"')}
-    ${R(300,620,250,44,"#5d707a",14)}
-    ${[0,1,2].map(i=>`${R(338+i*66,690,52,62,"#2c383e",9,'stroke="#c8963e" stroke-width="3"')}
-      ${T(364+i*66,734, f.coffer?S.answers.code[i]:"?",36,"#f2b755","middle","Georgia")}`).join("")}
-    ${C(322,642,7,"url(#brass)")}${C(528,642,7,"url(#brass)")}
-    ${T(425,824, f.coffer?"铁盒已开启":"三位数字铁盒",22,"#f3e6cb")}
+    ${shadow(425,800,145,20)}
+    ${R(294,614,262,176,"#4a5a63",15,'stroke="#2c383e" stroke-width="4"')}
+    ${R(294,614,262,46,"#5d707a",15)}
+    ${R(294,650,262,10,"#2c383e")}
+    ${P("M386 614 q39 -30 78 0","none",'stroke="#2c383e" stroke-width="9" fill="none"')}
+    ${[0,1,2].map(i=>`${R(334+i*68,686,54,66,"#2c383e",9,'stroke="#c8963e" stroke-width="3"')}
+      ${T(361+i*68,732,f.coffer?S.answers.code[i]:"?",37,"#f2b755","middle","Georgia")}
+      ${L(344+i*68,696,378+i*68,696,"rgba(255,255,255,.3)",3)}`).join("")}
+    ${rivets([[316,636],[534,636],[316,768],[534,768]],7)}
+    ${plaque(425,828,f.coffer?190:230,f.coffer?"铁盒已开启":"三位数字铁盒")}
   </g>
-  <!-- 黄铜星门 -->
+  <!-- 黄铜星门：拱门 / 四象环 / 门缝暖光 -->
   <g>
-    ${P("M1330 800 L1330 300 A118 118 0 0 1 1566 300 L1566 800 Z","#54382a")}
-    ${P("M1352 800 L1352 318 A96 96 0 0 1 1544 318 L1544 800 Z", f.starDoor?"#ffe9b0":"#6b4c39")}
-    ${L(1448,238,1448,800,"rgba(42,29,20,.5)",5)}
-    ${C(1448,520,58,"none",'stroke="#c8963e" stroke-width="7" fill="rgba(251,244,228,.16)"')}
+    ${shadow(1448,818,140,22)}
+    ${P("M1322 806 L1322 296 A126 126 0 0 1 1574 296 L1574 806 Z","#54382a",'stroke="#3c2a20" stroke-width="3"')}
+    ${P("M1346 806 L1346 316 A102 102 0 0 1 1550 316 L1550 806 Z",f.starDoor?"url(#dawnGlow)":"#6b4c39")}
+    ${[0,1,2,3,4,5].map(i=>{const a=Math.PI*i/5;
+      return R(1448+Math.cos(a)*112-13,300-Math.sin(a)*112-13,26,26,"#6e6152",5,
+        `stroke="rgba(42,29,20,.4)" transform="rotate(${i*36} ${1448+Math.cos(a)*112} ${300-Math.sin(a)*112})"`);}).join("")}
+    ${L(1448,232,1448,806,"rgba(42,29,20,.55)",6)}
+    ${[420,580,720].map(y=>R(1366,y,164,15,"#3c2a20",6,'opacity=".75"')).join("")}
+    ${C(1448,520,62,"none",'stroke="#c8963e" stroke-width="8" fill="rgba(251,244,228,.16)"')}
+    ${C(1448,520,46,"none",'stroke="rgba(201,150,62,.6)" stroke-width="3" stroke-dasharray="7 8"')}
     ${order.map((id,i)=>{const a=-Math.PI/2+i*Math.PI/2;
-      return symIcon(id,1448+Math.cos(a)*58,520+Math.sin(a)*58,40);}).join("")}
-    ${T(1448,848, f.starDoor?"星门已开":"黄铜星门",22,"#f3e6cb")}
+      return C(1448+Math.cos(a)*62,520+Math.sin(a)*62,27,"#fbf4e4",'stroke="#b98234" stroke-width="3"')
+        +symIcon(id,1448+Math.cos(a)*62,520+Math.sin(a)*62,40);}).join("")}
+    ${C(1448,520,17,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${f.starDoor?P("M1448 300 L1448 806 L1478 806 L1478 330 Z","rgba(255,243,207,.8)"):""}
+    ${plaque(1448,852,190,f.starDoor?"星门已开":"黄铜星门")}
   </g>
-
+  <!-- 烛台立柱 + 垂幔 + 光尘 -->
+  <g>
+    ${shadow(636,856,60,14)}
+    ${L(636,850,636,600,"#4a3326",11)}
+    ${P("M636 640 Q596 620 592 578 M636 640 Q676 620 680 578","none",'stroke="#4a3326" stroke-width="8" fill="none"')}
+    ${candle(592,572,.8)}${candle(636,556,.9,"flame3")}${candle(680,572,.8,"flame2")}
+    ${P("M596 850 L676 850 L656 812 L616 812Z","#54382a")}
+  </g>
+  <g>
+    ${P("M44 150 L140 150 L132 356 L92 312 L52 356Z","#7a3040",'stroke="#5d2432" stroke-width="3"')}
+    ${P("M92 196l6 16 16 6-16 6-6 16-6-16-16-6 16-6z","#f2c96e")}
+    ${L(44,150,140,150,"#b98234",7)}
+  </g>
+  ${starField(300,180,1000,420,26,71)}
   </svg>`;
 }
 
-/* ---------- 钟楼密室 ---------- */
+/* ---------- 钟楼密室：暖灰石墙 / 彩绘月窗 / 守夜鸮 / 天文钟 / 逃生门 / 报时钟 ---------- */
 function sceneBelfry(){
   const f=S.flags;
   const hourAng=((S.clockSet.hour%12)+S.clockSet.minute/60)*30;
   const minAng=S.clockSet.minute*6;
   let bricks="";
-  for(let r=0;r<7;r++) for(let cix=0;cix<8;cix++)
-    bricks+=R(40+cix*198+(r%2)*90,40+r*66,180,52,"none",4,'stroke="rgba(70,58,48,.28)" stroke-width="3"');
+  for(let rI=0;rI<7;rI++)for(let cI=0;cI<8;cI++)
+    bricks+=R(36+cI*198+(rI%2)*92,36+rI*66,182,52,"none",4,'stroke="rgba(70,58,48,.26)" stroke-width="3"');
+  let clockTicks="";
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;
+    clockTicks+=L(900+Math.sin(a)*94,420-Math.cos(a)*94,900+Math.sin(a)*107,420-Math.cos(a)*107,
+      "#5c4635",i%3?3:6.5);}
+  const ROMAN=["XII","I","II","III","IIII","V","VI","VII","VIII","IX","X","XI"];
+  let numerals="";
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;
+    numerals+=T(900+Math.sin(a)*76,420-Math.cos(a)*76+8,ROMAN[i],i%3?17:20,"#3a2617","middle","Georgia",'font-weight="700"');}
   return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="钟楼密室">
-  ${svgDefs()}${roomShell("url(#wallBelfry)","url(#floorStone)","#d9cbb2")}${bricks}
-  ${rug(800,890,500,82,"#5d6e7a","#c8963e")}
-  <!-- 彩绘月窗 -->
+  ${svgDefs()}${roomShell("url(#wallBelfry)","url(#floorStone)","#d9cbb2",true)}${bricks}
+  ${rug(800,894,520,84,"#5d6e7a","#c8963e")}
+  <!-- 彩绘月窗：铅条菱格 / 星月 / 光池 -->
   <g>
-    ${P("M150 560 L150 240 A130 130 0 0 1 410 240 L410 560 Z","url(#skyDome)",'stroke="#6b4c39" stroke-width="12"')}
-    ${starField(185,190,190,330,30,29)}
-    ${P("M322 238 A42 42 0 1 0 352 300 A34 34 0 0 1 322 238Z","#ffe9b0")}
-    ${L(280,116,280,560,"rgba(107,76,57,.85)",7)}${L(150,340,410,340,"rgba(107,76,57,.85)",7)}
-    ${P("M150 560 L410 560 L520 820 L60 820 Z","rgba(255,233,176,.16)")}
-    ${T(280,606,"彩绘月窗",22,"#f3e6cb")}
+    ${P("M144 566 L144 238 A136 136 0 0 1 416 238 L416 566 Z","url(#skyDome)",'stroke="#6b4c39" stroke-width="13"')}
+    ${starField(182,182,196,340,34,29)}
+    ${P("M320 232 A44 44 0 1 0 354 300 A36 36 0 0 1 320 232Z","#ffe9b0")}
+    ${P("M214 420l4 11 11 4-11 4-4 11-4-11-11-4 11-4z","#ffe9b0",'class="twinkle"')}
+    ${L(280,108,280,566,"rgba(107,76,57,.9)",8)}
+    ${L(144,338,416,338,"rgba(107,76,57,.9)",8)}
+    ${L(144,452,416,452,"rgba(107,76,57,.75)",6)}
+    ${P("M188 160 L372 566 M372 160 L188 566","none",'stroke="rgba(107,76,57,.45)" stroke-width="4" fill="none"')}
+    ${P("M144 566 L416 566 L536 830 L48 830 Z","rgba(255,233,176,.15)")}
+    ${E(292,836,240,34,"rgba(255,233,176,.14)")}
+    ${R(128,560,304,20,"#6b4c39",7)}
+    ${plaque(280,614,170,"彩绘月窗")}
   </g>
-  <!-- 守夜鸮 -->
+  <!-- 守夜鸮：石基座 + 铜铭牌 + 羽层 + 湖蓝玻璃眼 -->
   <g>
-    ${R(500,690,150,26,"#6e6152",6)}${R(518,716,114,66,"#857768",6)}${R(492,782,166,24,"#6e6152",6)}
-    ${T(575,758,"守夜鸮",21,"#f3e6cb")}
-    ${P("M575 430 Q640 470 632 580 Q626 672 575 692 Q524 672 518 580 Q510 470 575 430Z","#7a6a58",'stroke="#4a3d30" stroke-width="3"')}
-    ${P("M528 452 L512 402 L552 434 M622 452 L638 402 L598 434","#7a6a58",'stroke="#4a3d30" stroke-width="3"')}
-    ${C(548,512,25,"#f3e6cb")}${C(602,512,25,"#f3e6cb")}
-    ${C(548,512,12,"#2b7a7e")}${C(602,512,12,"#2b7a7e")}
-    ${C(552,507,4,"#fff")}${C(606,507,4,"#fff")}
-    ${P("M575 532 L560 552 Q575 564 590 552 Z","#d98f2b")}
-    ${P("M532 596 Q575 622 618 596 M538 632 Q575 654 612 632","none",'stroke="#57493a" stroke-width="4" fill="none"')}
-    ${L(520,690,630,690,"#8a5f1c",9)}
+    ${shadow(575,818,105,18)}
+    ${R(492,686,166,28,"#6e6152",7)}${R(512,714,126,70,"#857768",7)}
+    ${R(486,784,178,26,"#6e6152",7)}
+    ${R(524,726,102,42,"url(#brass)",7,'stroke="#8a5f1c" stroke-width="2.4"')}
+    ${T(575,754,"守 夜 鸮",21,"#3a2617")}
+    ${L(512,690,638,690,"#8a5f1c",10)}
+    ${P("M575 424 Q646 466 636 582 Q630 676 575 696 Q520 676 514 582 Q504 466 575 424Z","#7a6a58",'stroke="#4a3d30" stroke-width="3.4"')}
+    ${P("M526 452 L506 394 L554 432 M624 452 L644 394 L596 432","#7a6a58",'stroke="#4a3d30" stroke-width="3.4" stroke-linejoin="round"')}
+    ${P("M575 470 Q540 448 518 478 Q546 512 575 500 Q604 512 632 478 Q610 448 575 470Z","#8d7b66")}
+    ${C(546,512,27,"#f3e6cb",'stroke="#4a3d30" stroke-width="2.6"')}
+    ${C(604,512,27,"#f3e6cb",'stroke="#4a3d30" stroke-width="2.6"')}
+    ${C(546,512,13,"#2b7a7e")}${C(604,512,13,"#2b7a7e")}
+    ${C(546,512,6,"#14262a")}${C(604,512,6,"#14262a")}
+    ${C(551,506,4.4,"#fff")}${C(609,506,4.4,"#fff")}
+    ${P("M575 534 L557 557 Q575 571 593 557 Z","#d98f2b",'stroke="#8a5a10" stroke-width="2"')}
+    ${P("M524 560 Q512 640 548 684 Q528 612 540 566Z","#66563f")}
+    ${P("M626 560 Q638 640 602 684 Q622 612 610 566Z","#66563f")}
+    ${[0,1,2,3].map(i=>P(`M${540+i*4} ${592+i*26} Q575 ${616+i*26} ${610-i*4} ${592+i*26}`,"none",
+      'stroke="#57493a" stroke-width="4" fill="none"')).join("")}
+    ${P("M548 690 q-4 14 -14 16 M560 692 q0 14 -8 18 M590 692 q0 14 8 18 M602 690 q4 14 14 16","none",
+      'stroke="#d98f2b" stroke-width="5" fill="none" stroke-linecap="round"')}
   </g>
-  <!-- 天文钟 -->
+  <!-- 天文钟：尖顶 / 罗马表盘 / 传动腔齿轮 / 校准牌 -->
   <g>
-    <ellipse cx="900" cy="838" rx="190" ry="28" fill="rgba(42,29,20,.32)"/>
-    ${P("M770 820 L770 300 L900 196 L1030 300 L1030 820 Z","url(#woodCab)",'stroke="#3c2a20" stroke-width="4"')}
-    ${P("M748 308 L900 182 L1052 308 L1018 308 L900 214 L782 308 Z","#54382a")}
-    ${C(900,420,118,"#fbf4e4",'stroke="#b98234" stroke-width="9"')}
-    ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;
-      return L(900+Math.sin(a)*96,420-Math.cos(a)*96,900+Math.sin(a)*108,420-Math.cos(a)*108,"#5c4635",i%3?3:6);}).join("")}
-    <g transform="rotate(${hourAng} 900 420)">${L(900,420,900,356,"#2a1d14",11)}</g>
-    <g transform="rotate(${minAng} 900 420)">${L(900,420,900,330,"#2b7a7e",7)}</g>
-    ${C(900,420,13,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
-    ${R(792,574,216,150,"#2c1f18",12,'stroke="#8a6a45" stroke-width="3"')}
+    ${shadow(900,844,205,28)}
+    ${P("M762 826 L762 302 L900 192 L1038 302 L1038 826 Z","url(#woodCab)",'stroke="#3c2a20" stroke-width="4"')}
+    ${P("M738 312 L900 176 L1062 312 L1024 312 L900 208 L776 312 Z","#54382a",'stroke="#3c2a20" stroke-width="3"')}
+    ${C(900,168,14,"url(#brass)",'stroke="#8a5f1c" stroke-width="2.6"')}
+    ${P("M900 138l3.4 8.6L912 150l-8.6 3.4L900 162l-3.4-8.6L888 150l8.6-3.4z","#f2b755")}
+    ${R(786,330,22,470,"rgba(60,42,32,.55)",8)}${R(992,330,22,470,"rgba(60,42,32,.55)",8)}
+    ${C(900,420,122,"#fbf4e4",'stroke="#b98234" stroke-width="10"')}
+    ${C(900,420,108,"none",'stroke="#cbb28a" stroke-width="2.4" stroke-dasharray="3 6"')}
+    ${clockTicks}${numerals}
+    <g transform="rotate(${hourAng} 900 420)">${L(900,420,900,354,"#2a1d14",11)}
+      ${P("M900 338 L890 362 L910 362Z","#2a1d14")}</g>
+    <g transform="rotate(${minAng} 900 420)">${L(900,420,900,328,"#164447",7)}
+      ${P("M900 314 L892 336 L908 336Z","#164447")}</g>
+    ${C(900,420,14,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${R(788,570,224,158,"#2c1f18",13,'stroke="#8a6a45" stroke-width="3"')}
     ${f.gearIn
-      ? `<g class="spin-slow" style="transform-origin:900px 649px">${Array.from({length:8},(_,i)=>{
-          const a=i*Math.PI/4; return R(888+Math.cos(a)*44,637+Math.sin(a)*44,24,24,"#c8963e",5,
-            `transform="rotate(${i*45} ${900+Math.cos(a)*56} ${649+Math.sin(a)*56})"`);}).join("")}
-          ${C(900,649,46,"#c8963e",'stroke="#8a5f1c" stroke-width="4"')}${C(900,649,17,"#f3e6cb",'stroke="#8a5f1c" stroke-width="3"')}</g>
-         ${T(900,762,"主齿轮运转中",21,"#e5d2ae")}`
-      : `${C(900,649,48,"none",'stroke="#c8963e" stroke-width="4" stroke-dasharray="9 8"')}
-         ${C(900,649,10,"#857768")}${T(900,762,"缺主齿轮",21,"#e5d2ae")}`}
-    ${R(822,782,156,34,"#54382a",8)}${T(900,806,"校准双针",20,"#f3e6cb")}
+      ? `${gearShape(862,649,52,8,"gear-spin")}${gearShape(952,649,38,8,"gear-spin-rev","#b98234")}
+         ${plaque(900,762,220,"主齿轮运转中")}`
+      : `${C(900,649,52,"none",'stroke="#c8963e" stroke-width="4.5" stroke-dasharray="10 9"')}
+         ${C(900,649,11,"#857768",'stroke="#57493a" stroke-width="3"')}
+         ${plaque(900,762,190,"传动腔缺主齿轮")}`}
+    ${R(816,786,168,38,"#54382a",9,'stroke="#b98234" stroke-width="2.4"')}
+    ${T(900,811,"校 准 双 针",20,"#f3e6cb")}
+    ${rivets([[788,330],[1012,330],[788,800],[1012,800]],6)}
   </g>
-  <!-- 逃生门 -->
+  <!-- 报时钟：吊绳摇摆 + 铜钟 -->
+  <g class="sway" style="transform-origin:1116px 0px">
+    ${L(1116,-4,1116,424,"#8a6a45",6,'stroke-dasharray="10 6"')}
+    ${P("M1078 424 Q1116 388 1154 424 L1166 486 Q1116 510 1066 486 Z","url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${R(1066,478,100,14,"#8a5a10",6)}
+    ${C(1116,504,14,"#8a5f1c",'stroke="#5f3d0c" stroke-width="2.4"')}
+    ${P("M1092 424 Q1116 404 1140 424","none",'stroke="rgba(255,250,240,.65)" stroke-width="5" fill="none"')}
+  </g>
+  ${plaque(1116,556,140,"报时钟")}
+  <!-- 逃生门：石拱券石 / 铁铰链 / 三环锁盘 / 门缝晨光 -->
   <g>
-    ${P("M1180 830 L1180 300 A150 150 0 0 1 1480 300 L1480 830 Z","#6e6152")}
-    ${P("M1206 830 L1206 322 A124 124 0 0 1 1454 322 L1454 830 Z", f.escaped?"#ffe9b0":"#5f4330")}
-    ${L(1330,214,1330,830,"rgba(42,29,20,.55)",6)}
-    ${[380,540,700].map(y=>R(1226,y,208,16,"#3c2a20",6)).join("")}
-    ${C(1330,520,74,"none",'stroke="#c8963e" stroke-width="8" fill="rgba(251,244,228,.14)"')}
+    ${shadow(1330,848,175,24)}
+    ${P("M1170 836 L1170 298 A160 160 0 0 1 1490 298 L1490 836 Z","#6e6152",'stroke="#4a3d30" stroke-width="3.4"')}
+    ${P("M1198 836 L1198 320 A132 132 0 0 1 1462 320 L1462 836 Z",f.escaped?"url(#dawnGlow)":"#5f4330")}
+    ${[0,1,2,3,4,5,6].map(i=>{const a=Math.PI*i/6;
+      return R(1330+Math.cos(a)*146-16,302-Math.sin(a)*146-16,32,32,i===3?"#8d7b66":"#7d6f5f",6,
+        `stroke="rgba(42,29,20,.45)" transform="rotate(${i*30} ${1330+Math.cos(a)*146} ${302-Math.sin(a)*146})"`);}).join("")}
+    ${L(1330,206,1330,836,"rgba(42,29,20,.55)",6)}
+    ${[392,556,716].map(y=>`${R(1220,y,220,17,"#3c2a20",6,'opacity=".8"')}
+      ${rivets([[1244,y+8],[1330,y+8],[1416,y+8]],5.5)}`).join("")}
+    ${C(1330,520,78,"none",'stroke="#c8963e" stroke-width="8" fill="rgba(251,244,228,.15)"')}
+    ${C(1330,520,58,"none",'stroke="rgba(201,150,62,.65)" stroke-width="3" stroke-dasharray="8 8"')}
     ${[0,1,2].map(i=>{const a=-Math.PI/2+i*2*Math.PI/3;
-      return C(1330+Math.cos(a)*74,520+Math.sin(a)*74,15, f.seal?"#49a5a9":"#c8963e",'stroke="#8a5f1c" stroke-width="3"');}).join("")}
-    ${C(1330,520,26,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
-    ${P("M1206 830 L1454 830 L1454 846 L1206 846 Z","rgba(255,217,138,.75)")}
-    ${T(1330,884, f.escaped?"天台之门已开":"天台逃生门",22,"#f3e6cb")}
+      return C(1330+Math.cos(a)*78,520+Math.sin(a)*78,16,f.seal?"#49a5a9":"#c8963e",
+        'stroke="#8a5f1c" stroke-width="3"')
+        +P(`M${1330+Math.cos(a)*78} ${520+Math.sin(a)*78-8} l3 6 6 2-6 2-3 6-3-6-6-2 6-2z`,"#fbf4e4");}).join("")}
+    ${C(1330,520,27,"url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
+    ${C(1330,514,6,"#3c2a20")}${R(1325,518,10,15,"#3c2a20",4)}
+    ${P("M1198 836 L1462 836 L1462 854 L1198 854 Z","rgba(255,217,138,.8)")}
+    ${f.escaped?P("M1330 320 L1330 836 L1372 836 L1372 348 Z","rgba(255,243,207,.85)"):""}
+    ${plaque(1330,892,210,f.escaped?"天台之门已开":"天台逃生门")}
   </g>
-  <!-- 吊钟绳 -->
-  <g>${L(1112,0,1112,430,"#8a6a45",6)}
-    ${P("M1076 430 Q1112 396 1148 430 L1158 486 Q1112 506 1066 486 Z","url(#brass)",'stroke="#8a5f1c" stroke-width="3"')}
-    ${C(1112,500,13,"#8a5f1c")}${T(1112,548,"报时钟",20,"#f3e6cb")}</g>
-  ${candle(470,812,1)}
-
+  <!-- 墙面传动齿轮组 + 吊链 + 工具架 -->
+  <g>
+    ${gearShape(520,238,58,8,"gear-spin")}
+    ${gearShape(632,300,42,8,"gear-spin-rev","#b98234")}
+    ${gearShape(470,352,34,8,"gear-spin-rev","#a5835a")}
+    ${L(520,180,520,60,"#57493a",6,'stroke-dasharray="12 7"')}
+    ${L(632,258,632,60,"#57493a",5,'stroke-dasharray="12 7"')}
+  </g>
+  <g>
+    ${R(1052,640,104,14,"#6b4c39",6)}
+    ${bottle(1078,640,.95,"#49a5a9")}${bottle(1122,640,.8,"#b8444b")}
+    ${L(1058,700,1148,700,"#8a6a45",6)}
+    ${P("M1074 700 l8 44 M1104 700 l0 48 M1134 700 l-8 44","none",'stroke="#c8963e" stroke-width="6" stroke-linecap="round"')}
+    ${C(1082,752,9,"none",'stroke="#c8963e" stroke-width="5"')}
+    ${C(1104,756,9,"none",'stroke="#c8963e" stroke-width="5"')}
+    ${C(1126,752,9,"none",'stroke="#c8963e" stroke-width="5"')}
+  </g>
+  ${candle(462,820,1)}
+  ${candle(1546,842,.86,"flame3")}
   </svg>`;
 }
-const SCENES = {study:sceneStudy, hall:sceneHall, belfry:sceneBelfry};
-
-/* 热区：百分比坐标，与 SVG 画面物件对齐；tagBelow 避免标签遮挡上方物件 */
-const HOTSPOTS = {
+const SCENES={study:sceneStudy,hall:sceneHall,belfry:sceneBelfry};
+const HOTSPOTS={
   study:[
-    {id:"desk",    label:"书桌抽屉", x:16,y:56,w:38,h:30},
-    {id:"cloth",   label:"月光拭布", x:55,y:57,w:10,h:14},
-    {id:"cabinet", label:"上锁药柜", x:62,y:10,w:25,h:43,below:true},
-    {id:"shelf",   label:"典籍书架", x:9, y:11,w:28,h:40,below:true},
-    {id:"hourglass",label:"沙漏与地球仪",x:39,y:40,w:18,h:17}
+    {id:"desk",label:"书桌抽屉",x:16,y:56,w:38,h:30},
+    {id:"cloth",label:"月光拭布",x:55,y:57,w:10,h:15},
+    {id:"cabinet",label:"上锁药柜",x:62,y:9,w:25,h:45,below:true},
+    {id:"shelf",label:"典籍书架",x:9,y:11,w:28,h:41,below:true},
+    {id:"hourglass",label:"沙漏与地球仪",x:38,y:39,w:19,h:20}
   ],
   hall:[
-    {id:"painting",label:"《星轨四象》",x:10,y:17,w:26,h:31,below:true},
-    {id:"fireplace",label:"壁炉",    x:39,y:32,w:22,h:39,below:true},
-    {id:"telescope",label:"望远镜",  x:66,y:38,w:22,h:42},
-    {id:"coffer",  label:"三位数字铁盒",x:18,y:61,w:17,h:20},
-    {id:"stardoor",label:"黄铜星门", x:82,y:22,w:16,h:64,below:true}
+    {id:"painting",label:"《星轨四象》",x:10,y:16,w:26,h:32,below:true},
+    {id:"fireplace",label:"壁炉",x:38,y:28,w:24,h:43,below:true},
+    {id:"telescope",label:"望远镜",x:65,y:37,w:23,h:43},
+    {id:"coffer",label:"三位数字铁盒",x:18,y:60,w:17,h:21},
+    {id:"stardoor",label:"黄铜星门",x:82,y:21,w:16,h:65,below:true}
   ],
   belfry:[
-    {id:"moonwin", label:"彩绘月窗", x:9, y:12,w:18,h:48,below:true},
-    {id:"owl",     label:"守夜鸮",   x:31,y:39,w:10,h:42},
-    {id:"clock",   label:"天文钟",   x:47,y:19,w:19,h:64,below:true},
-    {id:"bell",    label:"报时钟",   x:66,y:38,w:8, h:18},
-    {id:"escape",  label:"天台逃生门",x:74,y:20,w:20,h:66,below:true}
+    {id:"moonwin",label:"彩绘月窗",x:9,y:11,w:18,h:50,below:true},
+    {id:"owl",label:"守夜鸮",x:31,y:38,w:10,h:44},
+    {id:"clock",label:"天文钟",x:47,y:17,w:19,h:66,below:true},
+    {id:"bell",label:"报时钟",x:66,y:37,w:8,h:19},
+    {id:"escape",label:"天台逃生门",x:73,y:19,w:21,h:68,below:true}
   ]
 };
 
@@ -838,32 +1166,32 @@ const HOTSPOTS = {
 function guideTarget(){
   const f=S.flags;
   if(S.room==="study"){
-    if(!f.desk) return "desk";
-    if(!f.cabinet) return "cabinet";
-    if(!f.lens && !has("silk_cloth")) return "cloth";
+    if(!f.desk)return"desk";
+    if(!f.cabinet)return"cabinet";
+    if(!f.lens&&!has("silk_cloth"))return"cloth";
   }
   if(S.room==="hall"){
-    if(f.lens && !f.scoped) return "telescope";
-    if(f.scoped && !f.coffer) return "coffer";
-    if(f.clock && !f.starDoor) return "stardoor";
+    if(f.lens&&!f.scoped)return"telescope";
+    if(f.scoped&&!f.coffer)return"coffer";
+    if(f.clock&&!f.starDoor)return"stardoor";
   }
   if(S.room==="belfry"){
-    if(f.coffer && !f.clock) return "clock";
-    if(f.starDoor && !f.seal) return "escape";
+    if(f.coffer&&!f.clock)return"clock";
+    if(f.starDoor&&!f.seal)return"escape";
   }
   return null;
 }
 function renderRoom(){
-  $("#room-svg").innerHTML = SCENES[S.room]();
-  const idx = ROOMS.findIndex(r=>r.id===S.room);
-  $("#room-badge").textContent = ROOMS[idx].name;
-  const prev = ROOMS[(idx+ROOMS.length-1)%ROOMS.length];
-  const next = ROOMS[(idx+1)%ROOMS.length];
-  $("#nav-prev").textContent = "◀ "+prev.name;
-  $("#nav-next").textContent = next.name+" ▶";
+  $("#room-svg").innerHTML=SCENES[S.room]();
+  const idx=ROOMS.findIndex(r=>r.id===S.room);
+  $("#room-badge").textContent=ROOMS[idx].name;
+  const prev=ROOMS[(idx+ROOMS.length-1)%ROOMS.length];
+  const next=ROOMS[(idx+1)%ROOMS.length];
+  $("#nav-prev").textContent="◀ "+prev.name;
+  $("#nav-next").textContent=next.name+" ▶";
   $("#nav-prev").onclick=()=>switchRoom(prev.id);
   $("#nav-next").onclick=()=>switchRoom(next.id);
-  const layer=$("#hotspots"); layer.innerHTML="";
+  const layer=$("#hotspots");layer.innerHTML="";
   const guide=guideTarget();
   HOTSPOTS[S.room].forEach(h=>{
     const b=document.createElement("button");
@@ -871,204 +1199,197 @@ function renderRoom(){
     b.style.cssText=`left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%`;
     b.setAttribute("aria-label",h.label);
     b.innerHTML=`<span class="tag">${esc(h.label)}</span>`;
-    b.onclick=()=>{ rippleAt(h.x+h.w/2,h.y+h.h/2); interact(h.id,h); };
+    b.onclick=()=>{rippleAt(h.x+h.w/2,h.y+h.h/2);interact(h.id,h);};
     layer.appendChild(b);
   });
   updateHUD();
 }
-function switchRoom(id){
-  if(S.over) return;
-  S.room=id; sfx.click(); renderRoom();
-}
+function switchRoom(id){if(S.over)return;S.room=id;sfx.click();renderRoom();}
 function updateHUD(){
   $("#hud-time").textContent=fmtTime(S.timeLeft);
-  $("#pill-time").classList.toggle("warn", S.timeLeft<=120 && !S.over);
+  $("#pill-time").classList.toggle("warn",S.timeLeft<=120&&!S.over);
   $("#hud-prog").textContent=solvedCount()+" / 6";
   $("#hud-score").textContent=score();
-  $("#objective").textContent=objectiveText();
+  $("#objective").innerHTML=objectiveText();
   $("#hint-left").textContent="×"+S.hintsLeft;
 }
 function renderInventory(){
-  const bar=$("#inv-bar"); bar.innerHTML="";
-  if(!S.inventory.length){
-    bar.innerHTML='<span class="inv-empty">道具栏空空如也 — 去房间里找找吧</span>';
-  }
+  const bar=$("#inv-bar");bar.innerHTML="";
+  if(!S.inventory.length)
+    bar.innerHTML='<span class="inv-empty">道具栏空空如也 — 去房间里找找吧（发着暖光的物件值得留意）</span>';
   S.inventory.forEach(id=>{
     const b=document.createElement("button");
     b.className="slot"+(S.selected===id?" sel":"");
     b.setAttribute("aria-label",ITEMS[id].name);
     b.innerHTML=ICONS[id]+"<small>"+esc(ITEMS[id].name)+"</small>";
-    b.onclick=()=>{ sfx.click();
-      S.selected = S.selected===id ? null : id; renderInventory(); };
+    b.onclick=()=>{sfx.click();S.selected=S.selected===id?null:id;renderInventory();};
     b.ondblclick=()=>showItem(id);
     bar.appendChild(b);
   });
   const sel=S.selected;
-  $("#selected-text").textContent = sel
-    ? ITEMS[sel].name+" — "+ITEMS[sel].desc
-    : "点选道具查看说明；两件道具可尝试合成。";
+  $("#selected-text").innerHTML=sel
+    ?"<b>"+esc(ITEMS[sel].name)+"</b> — "+esc(ITEMS[sel].desc)
+    :"点选道具查看说明；两件材料齐了可尝试合成。";
   $("#btn-info").disabled=!sel;
-  const canCombine = has("silk_cloth") && has("amethyst") && !S.flags.lens;
+  const canCombine=has("silk_cloth")&&has("amethyst")&&!S.flags.lens;
   const cb=$("#btn-combine");
   cb.disabled=!canCombine;
-  cb.classList.toggle("pulse", canCombine && !!sel);
+  cb.classList.toggle("pulse",canCombine&&!!sel);
 }
 function showItem(id){
   openModal(ITEMS[id].name,
-    `<div style="text-align:center"><span style="display:inline-block;width:84px;height:84px">${ICONS[id]}</span></div>
+    `<div style="text-align:center"><span style="display:inline-block;width:88px;height:88px">${ICONS[id]}</span></div>
      <p style="text-align:center">${esc(ITEMS[id].desc)}</p>`);
 }
-$("#btn-info").onclick=()=>{ if(S.selected) showItem(S.selected); };
+$("#btn-info").onclick=()=>{if(S.selected)showItem(S.selected);};
 $("#btn-combine").onclick=()=>{
-  if(has("silk_cloth") && has("amethyst") && !S.flags.lens){
-    take("silk_cloth"); take("amethyst"); give("star_lens");
-    S.flags.lens=true; S.selected="star_lens";
-    sfx.unlock(); burst(50,72);
-    toast("✨ 拭布擦去灰尘，紫晶透出星光——合成<b>星镜</b>！去大厅给望远镜装上它。");
-    addClue("星镜已合成：装到星图大厅的望远镜上观星。");
-    renderRoom(); renderInventory();
+  if(has("silk_cloth")&&has("amethyst")&&!S.flags.lens){
+    take("silk_cloth");take("amethyst");give("star_lens");
+    S.flags.lens=true;S.selected="star_lens";
+    sfx.unlock();burst(50,72);
+    toast("✨ 拭布擦去灰尘，紫晶透出星光——合成<b>星镜</b>！去星图大厅给望远镜装上它。",4600);
+    addClue("星镜已合成：装到星图大厅的望远镜上观星。","teal");
+    renderRoom();renderInventory();
   }
 };
-
-/* ---------- 机关完成统一处理 ---------- */
-function solved(msg, x=50, y=45){
-  sfx.unlock(); burst(x,y); toast(msg,4200);
-  renderRoom(); renderInventory(); updateHUD();
+function solved(msg,x=50,y=45){
+  sfx.unlock();burst(x,y);toast(msg,4400);
+  renderRoom();renderInventory();updateHUD();
 }
-function wrong(msg){
-  S.mistakes++; errorFx(); toast(msg); updateHUD();
-}
+function wrong(msg){S.mistakes++;errorFx();toast(msg);updateHUD();}
 
 /* ---------- 各物件交互 ---------- */
 function interact(id,h){
-  if(S.over||S.paused) return;
-  const f=S.flags, A=S.answers;
-  const cx=h?h.x+h.w/2:50, cy=h?h.y+h.h/2:45;
+  if(S.over||S.paused)return;
+  const f=S.flags,A=S.answers;
+  const cx=h?h.x+h.w/2:50,cy=h?h.y+h.h/2:45;
   switch(id){
     case "desk":
       if(!f.desk){
-        f.desk=true; give("brass_key"); sfx.pickup();
+        f.desk=true;give("brass_key");sfx.pickup();
         openModal("书桌抽屉",
-          `<p>抽屉里躺着一把<b>黄铜钥匙</b>，压在一张字条上：</p>
+          `<p>抽屉里躺着一把<b>黄铜钥匙</b>，压在一张字条上，墨水瓶边的羽毛笔还没干透：</p>
            <div class="clue">${esc(A.inscription)}</div>
            <p>钥匙的齿口沾着木屑——它开的锁，应该就在这间书房里。</p>`,
           [{label:"收起钥匙",primary:true}]);
         addClue("书桌字条："+A.inscription);
-        renderRoom(); renderInventory();
-      } else toast("抽屉里只剩一层薄灰，和天文师潦草的演算草稿。");
+        renderRoom();renderInventory();
+      }else toast("抽屉里只剩一层薄灰，和天文师潦草的演算草稿。怀表停在十二点整。");
       break;
     case "cloth":
-      if(!has("silk_cloth") && !f.lens){
-        give("silk_cloth"); sfx.pickup();
+      if(!has("silk_cloth")&&!f.lens){
+        give("silk_cloth");sfx.pickup();
         toast("拿到<b>月光拭布</b>。柔软的丝巾，擦镜面正合适。");
-        renderRoom(); renderInventory();
-      } else toast("桌边只剩一圈淡淡的月光。");
+        renderRoom();renderInventory();
+      }else toast("桌边只剩一圈淡淡的月光。");
       break;
     case "cabinet":
       if(f.cabinet){
         openModal("药柜手记",
           `<p>药柜里侧贴着天文师的手记，字迹被药水洇开了一半：</p>
-           <div class="clue">「钟停在 <b>${A.clockHour}:${String(A.clockMinute).padStart(2,"0")}</b> 的那一刻，
+           <div class="clue">「钟停在 <b>${clockText()}</b> 的那一刻，
            暗格会把星轨印芯交出来。」</div>
            <p>下面还有一行小字：「铁盒的密码，星星会告诉你；三数之和可以验算。」</p>`);
-      } else if(has("brass_key")){
-        f.cabinet=true; give("amethyst"); sfx.unlock(); burst(cx,cy);
+      }else if(has("brass_key")){
+        f.cabinet=true;give("amethyst");burst(cx,cy);
         openModal("药柜开启 · 机关 1/6",
           `<p>黄铜钥匙转动时发出一声轻响。柜中有一块<b>蒙尘紫晶</b>，和一页手记：</p>
-           <div class="clue">「钟停在 <b>${A.clockHour}:${String(A.clockMinute).padStart(2,"0")}</b> 的那一刻，
+           <div class="clue">「钟停在 <b>${clockText()}</b> 的那一刻，
            暗格会把星轨印芯交出来。」</div>
-           <p>紫晶的形状像望远镜的目镜，只是蒙了厚厚一层灰。</p>`,
+           <p>紫晶的形状像望远镜的目镜，只是蒙了厚厚一层灰——需要一块柔软的布。</p>`,
           [{label:"收起紫晶",primary:true}]);
-        addClue(`药柜手记：天文钟校准到 ${A.clockHour}:${String(A.clockMinute).padStart(2,"0")}，暗格开启。`);
-        renderRoom(); renderInventory();
-      } else {
-        wrong("药柜上了锁。锁孔是黄铜的——钥匙大概在附近。");
-      }
+        sfx.unlock();
+        addClue(`药柜手记：天文钟校准到 ${clockText()}，暗格开启。`);
+        renderRoom();renderInventory();
+      }else wrong("药柜上了锁。锁孔是黄铜的——钥匙大概就在这间房里。");
       break;
     case "shelf":
       openModal("典籍书架",
-        `<p>《星轨历》《钟表匠手记》《雾海航行图》……书脊的烫金字在灯下发暖。</p>
+        `<p>《星轨历》《钟表匠手记》《雾海航行图》……书脊的烫金字在灯下发暖，
+         红丝带书签垂在页边。</p>
          <p>抽出一本，扉页写着：「<b>四象的顺序刻在画里，密码的数字藏在星里，
          时间的答案写在手记里。</b>这间钟楼，从不把答案放在同一个地方。」</p>`);
       break;
     case "hourglass":
       openModal("沙漏与地球仪",
-        `<p>沙漏的金沙细细地落着，地球仪上大陆的轮廓被摩挲得发亮。</p>
+        `<p>沙漏的金沙细细地落着，地球仪上大陆的轮廓被摩挲得发亮，
+         黄铜子午圈微微反光。</p>
          <p>底座刻着一行小字：「时间在这里走得很慢——但天亮之前，你必须出去。」</p>`);
       break;
-    case "painting": {
+    case "painting":{
       const names=A.symbolOrder.map(s=>SYMBOLS.find(x=>x.id===s).name).join(" → ");
       openModal("《星轨四象》",
-        `<p>画框里，日、月、星、彗四象沿着星轨排成一列，顺序似乎每年都会变。</p>
+        `<p>画框里，日、月、星、彗四象沿着星轨排成一列，顺序似乎每年都会变。
+         画框下方的黄铜牌上刻着今年的次序：</p>
          <div class="clue">今年的顺序：<b>${esc(names)}</b></div>
          <p>画的右下角题着：「星门依此序而开，错一步，星光熄灭。」</p>`);
-      addClue("《星轨四象》顺序："+names);
+      addClue("《星轨四象》顺序："+names,"violet");
       break;
     }
     case "fireplace":
       openModal("壁炉",
-        `<p>火苗舔着松木，噼啪声里混着一点树脂的甜香。炉台上两支蜡烛烧得正稳。</p>
+        `<p>三层火苗舔着松木，火星一颗颗升起来，噼啪声里混着树脂的甜香。
+         炉台上两支蜡烛烧得正稳。</p>
          <p>灰烬里没有藏东西——天文师把温暖留给了房间，把谜题留给了你。</p>`);
       break;
     case "telescope":
       if(!f.lens){
         toast(has("amethyst")
-          ? "望远镜缺一片干净的目镜。蒙尘紫晶擦亮了也许能用——试试<b>合成</b>。"
-          : "望远镜的目镜不见了，只剩一个空空的黄铜镜筒。");
-      } else if(!f.scoped){
-        f.scoped=true; sfx.unlock(); burst(cx,cy);
-        showScope();
-        addClue(`望远镜星图：三组亮星数依次为 ${A.code.join("、")}，即铁盒密码。`);
+          ?"望远镜缺一片干净的目镜。蒙尘紫晶擦亮了也许能用——点选材料试试<b>合成</b>。"
+          :"望远镜的目镜不见了，只剩一个空空的黄铜镜筒，镜片位打着叉。");
+      }else if(!f.scoped){
+        f.scoped=true;burst(cx,cy);showScope();
+        addClue(`望远镜星图：三组亮星数依次为 ${A.code.join("、")}，即铁盒密码。`,"teal");
         renderRoom();
-      } else showScope();
+      }else showScope();
       break;
     case "coffer":
-      if(f.coffer) toast("铁盒开着，里面只剩齿轮留下的油印。");
-      else if(!f.scoped) toast("三位数字铁盒。盒盖刻着：「密码在星里，三数之和可验算。」先去观星吧。");
+      if(f.coffer)toast("铁盒开着，里面只剩齿轮留下的油印。");
+      else if(!f.scoped)toast("三位数字铁盒。盒盖刻着：「密码在星里，三数之和可验算。」先去观星吧。");
       else openCoffer();
       break;
     case "stardoor":
-      if(f.starDoor) toast("星门开着，门后是通往钟楼的暖光。");
-      else if(!f.clock) toast("黄铜星门纹丝不动。四象环暗着——似乎要等钟声响起后才会亮。");
+      if(f.starDoor)toast("星门开着，门缝里透出暖光，门后是通往钟楼的路。");
+      else if(!f.clock)toast("黄铜星门纹丝不动。四象环暗着——似乎要等钟声响起后才会亮。");
       else openStarDoor();
       break;
     case "moonwin":
       openModal("彩绘月窗",
-        `<p>月光透过菱格玻璃洒进来，在地板上拼出一块安静的光斑。</p>
+        `<p>月光透过菱格玻璃洒进来，在地板上拼出一块安静的光斑，星星在窗外眨眼。</p>
          <p>玻璃上刻着极小的一行字：「<b>三环相牵：转外环，中环随行；转中环，内环随行；
          转内环，外环随行。</b>五格一轮，终能归零。」</p>`);
-      addClue("月窗刻字：三环联动规则——外→中、中→内、内→外，各随行一格；五格一轮。");
+      addClue("月窗刻字：三环联动——外→中、中→内、内→外各随行一格；五格一轮。","violet");
       break;
     case "owl":
       openModal("守夜鸮",
-        `<p>青铜猫头鹰的湖蓝玻璃眼珠一眨不眨地看着你，爪子紧扣铜杆。</p>
-         <p>基座铭牌上写着：「我守了这座钟楼一百年。年轻人，<b>别蛮干，算一算再转</b>——
-         三环的解法，提示里有星语。」</p>`);
+        `<p>青铜猫头鹰的湖蓝玻璃眼珠一眨不眨地看着你，爪子紧扣铜杆，羽层一叠叠垂着。</p>
+         <p>基座铜铭牌上写着：「我守了这座钟楼一百年。年轻人，<b>别蛮干，算一算再转</b>——
+         三环的解法，星语提示里有。」</p>`);
       break;
     case "clock":
-      if(!f.gearIn && has("gear")){
-        f.gearIn=true; take("gear"); sfx.unlock(); burst(cx,cy);
-        toast("⚙️ 主齿轮咔哒一声咬合到位，天文钟活过来了！现在按手记校准双针。");
-        renderRoom(); renderInventory();
-        setTimeout(openClock,650);
-      } else if(!f.gearIn){
-        toast("天文钟的传动腔空着，缺一枚<b>主齿轮</b>。齿轮会在哪儿？也许锁在某个盒子里。");
-      } else if(!f.clock) openClock();
-      else toast(`天文钟停在 ${A.clockHour}:${String(A.clockMinute).padStart(2,"0")}，齿轮平稳地转着，暗格已经打开过。`);
+      if(!f.gearIn&&has("gear")){
+        f.gearIn=true;take("gear");sfx.gear();burst(cx,cy);
+        toast("⚙️ 主齿轮咔哒一声咬合到位，大小齿轮一起转起来——天文钟活了！现在按手记校准双针。",4600);
+        renderRoom();renderInventory();
+        setTimeout(openClock,700);
+      }else if(!f.gearIn){
+        toast("天文钟的传动腔空着，虚线轮廓里缺一枚<b>主齿轮</b>。齿轮会在哪儿？也许锁在某个盒子里。");
+      }else if(!f.clock)openClock();
+      else toast(`天文钟停在 ${clockText()}，齿轮平稳地转着，暗格已经打开过。`);
       break;
     case "bell":
       sfx.bell();
       toast(f.clock
-        ? "🔔 钟声悠悠荡开，星光在窗外轻轻晃了晃。"
-        : "🔔 你轻敲报时钟——声音闷闷的。主钟不走，报时也无从谈起。");
+        ?"🔔 钟声悠悠荡开，星光在窗外轻轻晃了晃。远处有夜鸟应了一声。"
+        :"🔔 你轻敲报时钟——声音闷闷的。主钟不走，报时也无从谈起。");
       break;
     case "escape":
-      if(f.escaped) return;
+      if(f.escaped)return;
       if(!f.seal){
-        if(!has("seal_core")) toast("逃生门中央是联动三环共鸣仪，印芯的凹槽空着。先让天文钟交出印芯。");
-        else if(!has("master_key")) toast("印芯有了，但门边还有一道钥匙孔——四象星门后似乎藏着钥匙。");
+        if(!has("seal_core"))toast("逃生门中央是联动三环共鸣仪，印芯的凹槽空着。先让天文钟交出印芯。");
+        else if(!has("master_key"))toast("印芯有了，但门边还有一道钥匙孔——四象星门后似乎藏着钥匙。");
         else openSeal();
-      } else finishGame(true);
+      }else finishGame(true);
       break;
   }
   updateHUD();
@@ -1077,17 +1398,17 @@ function showScope(){
   const A=S.answers;
   const groups=A.code.map((n,i)=>{
     let stars="";
-    for(let k=0;k<n;k++) stars+=`<span style="font-size:26px;color:#d98f2b">✦</span>`;
-    return `<div style="flex:1 1 0;min-width:0;background:#2e3a63;border-radius:14px;padding:14px 6px">
-      <div style="min-height:40px">${stars}</div>
-      <div style="color:#ffe9b0;font-size:13px;margin-top:6px">第${"一二三"[i]}星区 · ${n} 颗亮星</div></div>`;
+    for(let k=0;k<n;k++)stars+=`<span style="font-size:25px;color:#f2b755">✦</span>`;
+    return `<div class="scope-cell"><div class="stars-line">${stars}</div>
+      <div class="cap">第${"一二三"[i]}星区 · ${n} 颗亮星</div></div>`;
   }).join("");
   openModal("望远镜 · 星图",
     `<p>星镜里，三组星区依次亮起。数一数每组的亮星——那就是铁盒的三位密码：</p>
-     <div style="display:flex;gap:10px;margin:12px 0">${groups}</div>
-     <div class="clue">密码：<b style="font-size:22px;letter-spacing:.3em">${A.code.join(" ")}</b>
+     <div class="scope-grid">${groups}</div>
+     <div class="clue">密码：<b style="font-size:23px;letter-spacing:.32em">${A.code.join(" ")}</b>
      &nbsp;·&nbsp; 校验：三数之和 = ${A.codeSum}</div>`,
     [{label:"记下了",primary:true}]);
+  sfx.unlock();
 }
 
 /* ---------- 谜题弹窗：铁盒 / 校时 / 星门 / 三环 ---------- */
@@ -1099,47 +1420,53 @@ function openCoffer(){
        <div class="clue">三位数字之和 = <b>${A.codeSum}</b>（当前拨盘之和 = ${S.dials.reduce((a,b)=>a+b,0)}）</div>
        <div class="dials">${S.dials.map((d,i)=>`
          <div class="dial"><div class="num" id="dial-${i}">${d}</div>
-         <button data-dial="${i}" aria-label="第${i+1}位加一">▲</button></div>`).join("")}
+         <button data-dial="${i}" aria-label="第${i+1}位加一">▲</button>
+         <button data-dial-down="${i}" aria-label="第${i+1}位减一" style="margin-top:5px">▼</button></div>`).join("")}
        </div>
        <p style="text-align:center;font-size:13px">密码来自望远镜的三组亮星数；和对不上，就说明记错了。</p>`;
     $$("#modal-body [data-dial]").forEach(b=>b.onclick=()=>{
-      const i=+b.dataset.dial;
-      S.dials[i]=(S.dials[i]+1)%10; sfx.click(); draw();
-    });
+      const i=+b.dataset.dial;S.dials[i]=(S.dials[i]+1)%10;sfx.click();draw();});
+    $$("#modal-body [data-dial-down]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.dialDown;S.dials[i]=(S.dials[i]+9)%10;sfx.click();draw();});
   };
   openModal("三位数字铁盒","",[
     {label:"开启铁盒",primary:true,keep:true,onClick:()=>{
       if(S.dials.join("")===A.code.join("")){
-        S.flags.coffer=true; give("gear"); closeModal();
+        S.flags.coffer=true;give("gear");closeModal();
         solved("🔓 铁盒弹开——里面是沉甸甸的<b>主齿轮</b>！带去钟楼密室装回天文钟。",26,70);
         addClue("主齿轮已取得：装回钟楼密室的天文钟传动腔。");
-      } else wrong("咔哒……拨盘纹丝不动。核对一下亮星数与校验和。");
+      }else wrong("咔哒……拨盘纹丝不动。核对一下亮星数与校验和。");
     }},
     {label:"先离开"}
   ]);
   draw();
 }
-function clockSVG(){
+function clockFaceSVG(){
   const hAng=((S.clockSet.hour%12)+S.clockSet.minute/60)*30;
   const mAng=S.clockSet.minute*6;
-  let ticks="";
+  let ticks="",nums="";
+  const ROMAN=["XII","I","II","III","IIII","V","VI","VII","VIII","IX","X","XI"];
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6;
-    ticks+=L(95+Math.sin(a)*72,95-Math.cos(a)*72,95+Math.sin(a)*82,95-Math.cos(a)*82,"#5c4635",i%3?3:5);
+    ticks+=L(98+Math.sin(a)*74,98-Math.cos(a)*74,98+Math.sin(a)*85,98-Math.cos(a)*85,"#5c4635",i%3?3:5.5);
+    nums+=T(98+Math.sin(a)*60,98-Math.cos(a)*60+6,ROMAN[i],i%3?13:15,"#3a2617","middle","Georgia",'font-weight="700"');
   }
-  return `<svg class="clock-face" viewBox="0 0 190 190">
-    <circle cx="95" cy="95" r="90" fill="#fbf4e4" stroke="#b98234" stroke-width="7"/>${ticks}
-    <g transform="rotate(${hAng} 95 95)">${L(95,95,95,48,"#2a1d14",9)}</g>
-    <g transform="rotate(${mAng} 95 95)">${L(95,95,95,30,"#2b7a7e",6)}</g>
-    <circle cx="95" cy="95" r="9" fill="#c8963e" stroke="#8a5f1c" stroke-width="3"/></svg>`;
+  return `<svg class="clock-face" viewBox="0 0 196 196">
+    <circle cx="98" cy="98" r="93" fill="#fbf4e4" stroke="#b98234" stroke-width="7"/>
+    <circle cx="98" cy="98" r="84" fill="none" stroke="#cbb28a" stroke-width="2" stroke-dasharray="3 6"/>
+    ${ticks}${nums}
+    <g transform="rotate(${hAng} 98 98)">${L(98,98,98,52,"#2a1d14",9)}
+      ${P("M98 40 L90 60 L106 60Z","#2a1d14")}</g>
+    <g transform="rotate(${mAng} 98 98)">${L(98,98,98,34,"#164447",6)}
+      ${P("M98 24 L91 42 L105 42Z","#164447")}</g>
+    <circle cx="98" cy="98" r="9" fill="#c8963e" stroke="#8a5f1c" stroke-width="3"/></svg>`;
 }
 function openClock(){
-  const A=S.answers;
   const draw=()=>{
     $("#modal-body").innerHTML=
-      `<p>手记上写着：钟停在 <b>${A.clockHour}:${String(A.clockMinute).padStart(2,"0")}</b> 时暗格开启。
-       转动双针到那个时刻。</p>
-       ${clockSVG()}
+      `<p>手记上写着：钟停在 <b>${clockText()}</b> 时暗格开启。转动双针到那个时刻，
+       再敲响报时——钟声就是钥匙，静音时看文字提示也一样。</p>
+       ${clockFaceSVG()}
        <div class="stepper">
          <button class="btn small" data-step="h-">时 −</button>
          <span class="val">${S.clockSet.hour}:${String(S.clockSet.minute).padStart(2,"0")}</span>
@@ -1148,21 +1475,21 @@ function openClock(){
          <button class="btn small" data-step="m+">分 ＋15</button>
        </div>`;
     $$("#modal-body [data-step]").forEach(b=>b.onclick=()=>{
-      const k=b.dataset.step; sfx.click();
-      if(k==="h+") S.clockSet.hour=S.clockSet.hour%12+1;
-      if(k==="h-") S.clockSet.hour=(S.clockSet.hour+10)%12+1;
-      if(k==="m+") S.clockSet.minute=(S.clockSet.minute+15)%60;
-      if(k==="m-") S.clockSet.minute=(S.clockSet.minute+45)%60;
-      draw(); renderRoom();
+      const k=b.dataset.step;sfx.click();
+      if(k==="h+")S.clockSet.hour=S.clockSet.hour%12+1;
+      if(k==="h-")S.clockSet.hour=(S.clockSet.hour+10)%12+1;
+      if(k==="m+")S.clockSet.minute=(S.clockSet.minute+15)%60;
+      if(k==="m-")S.clockSet.minute=(S.clockSet.minute+45)%60;
+      draw();renderRoom();
     });
   };
   openModal("校准双针","",[
     {label:"敲响报时",primary:true,keep:true,onClick:()=>{
-      if(S.clockSet.hour===A.clockHour && S.clockSet.minute===A.clockMinute){
-        S.flags.clock=true; give("seal_core"); sfx.bell(); closeModal();
+      if(S.clockSet.hour===S.answers.clockHour&&S.clockSet.minute===S.answers.clockMinute){
+        S.flags.clock=true;give("seal_core");sfx.bell();closeModal();
         solved("🔔 钟声荡开，暗格滑出——<b>星轨印芯</b>到手！大厅的黄铜星门也亮了起来。",56,42);
-        addClue("星轨印芯已取得；黄铜星门四象已亮，按画作顺序开启。");
-      } else wrong("钟声闷闷地散了，暗格没有反应。手记上的时刻是……再核对线索。");
+        addClue("星轨印芯已取得；黄铜星门四象已亮，按画作顺序开启。","teal");
+      }else wrong("钟声闷闷地散了，暗格没有反应。手记上的时刻是……再核对线索记录。");
     }},
     {label:"先离开"}
   ]);
@@ -1177,21 +1504,22 @@ function openStarDoor(){
        错一步，星光熄灭、从头再来。</p>
        <div class="sym-seq">${[0,1,2,3].map(i=>{
          const id=S.symbolInput[i];
-         return `<div class="cell">${id?ICONS[id]:""}</div>`;}).join("")}</div>
+         return `<div class="cell${id?" filled":""}">${id?ICONS[id]:""}</div>`;}).join("")}</div>
        <div class="sym-row">${SYMBOLS.map(s=>`
          <button class="sym-btn" data-sym="${s.id}" aria-label="${s.name}">${ICONS[s.id]}<small>${s.name}</small></button>`).join("")}
-       </div>`;
+       </div>
+       <p style="text-align:center;font-size:13px">顺序记不清了？线索记录（L）里有画作的次序。</p>`;
     $$("#modal-body [data-sym]").forEach(b=>b.onclick=()=>{
-      const id=b.dataset.sym, expect=A.symbolOrder[S.symbolInput.length];
+      const id=b.dataset.sym,expect=A.symbolOrder[S.symbolInput.length];
       if(id===expect){
-        S.symbolInput.push(id); beep(660+S.symbolInput.length*110,.16,"triangle",.15);
+        S.symbolInput.push(id);tone(660+S.symbolInput.length*110,.17,"triangle",.15);
         if(S.symbolInput.length===4){
-          S.flags.starDoor=true; give("master_key"); closeModal();
+          S.flags.starDoor=true;give("master_key");closeModal();
           solved("🌟 四象依次亮起，星门开启——门后挂着<b>天台钥匙</b>！去钟楼密室解最后的三环。",90,50);
           addClue("天台钥匙已取得：与星轨印芯一起，开启逃生门联动三环。");
-        } else draw();
-      } else {
-        S.symbolInput=[]; wrong("星光熄灭了……顺序不对，从头再来。画作在星图大厅。");
+        }else draw();
+      }else{
+        S.symbolInput=[];wrong("星光熄灭了……顺序不对，从头再来。画作在星图大厅。");
         draw();
       }
     });
@@ -1200,24 +1528,24 @@ function openStarDoor(){
   draw();
 }
 /* 联动三环：转 i 环，i 与 (i+1)%3 各 +1（mod 5）。
-   联动矩阵行列式为 2，5 为素数故任意初态唯一可解：
    设操作次数 x,y,z，则 x+z≡-a, x+y≡-b, y+z≡-c (mod 5)，
-   解得 x=(−a−b+c)·inv2 … inv2 mod5 = 3。 */
+   行列式 2、5 为素数，inv2 mod5=3，任意初态唯一最短解。 */
 function sealSolution(pos){
-  const [a,b,c]=pos, mod=v=>((v%5)+5)%5;
-  return [mod((-a-b+c)*3), mod((-b-c+a)*3), mod((-c-a+b)*3)];
+  const [a,b,c]=pos,mod=v=>((v%5)+5)%5;
+  return[mod((-a-b+c)*3),mod((-b-c+a)*3),mod((-c-a+b)*3)];
 }
 function openSeal(){
+  const names=["外环","中环","内环"];
   const draw=()=>{
-    const names=["外环","中环","内环"];
     $("#modal-body").innerHTML=
-      `<p>印芯嵌入凹槽，三环共鸣仪醒了过来。规则刻在门上：
+      `<p>印芯嵌入凹槽，天台钥匙转动，三环共鸣仪醒了过来。规则刻在门上：
        <b>转外环，中环随行；转中环，内环随行；转内环，外环随行</b>（每环五格一轮）。
-       让三环指针全部回到顶部刻度，门就会开。</p>
+       让三环指针全部回到顶部湖蓝刻度，门就会开。</p>
        <div class="rings">${S.sealPos.map((p,i)=>`
          <div class="ring-wrap">
-           <button class="ring-btn${p===0?" aligned":""}" data-ring="${i}" aria-label="转动${names[i]}，当前偏移 ${p} 格">
-             ${[0,1,2,3,4].map(k=>`<span class="tick" style="transform:rotate(${k*72}deg) translateY(-42px)"></span>`).join("")}
+           <button class="ring-btn${p===0?" aligned":""}" data-ring="${i}"
+             aria-label="转动${names[i]}，当前偏移 ${p} 格">
+             ${[0,1,2,3,4].map(k=>`<span class="tick${k===0?" zero":""}" style="transform:rotate(${k*72}deg) translateY(-44px)"></span>`).join("")}
              <span class="hand" style="transform:rotate(${p*72+180}deg)"></span>
              <span class="hub"></span>
            </button>
@@ -1229,18 +1557,19 @@ function openSeal(){
       const i=+b.dataset.ring;
       S.sealPos[i]=(S.sealPos[i]+1)%5;
       S.sealPos[(i+1)%3]=(S.sealPos[(i+1)%3]+1)%5;
-      beep(520+i*90,.14,"triangle",.15);
+      tone(520+i*90,.15,"triangle",.15);
       if(S.sealPos.every(p=>p===0)){
-        S.flags.seal=true; closeModal();
+        S.flags.seal=true;closeModal();
+        $("#door-glow").classList.add("on");
         solved("🌅 三环归零，共鸣声里逃生门缓缓开启——晨光涌了进来！",84,50);
-        addClue("联动三环已解，逃生门开启。");
-        setTimeout(()=>finishGame(true),900);
-      } else draw();
+        addClue("联动三环已解，逃生门开启。","teal");
+        setTimeout(()=>finishGame(true),1000);
+      }else draw();
     });
   };
   openModal("联动三环共鸣仪","",[
     {label:"↺ 复位初态",keep:true,onClick:()=>{
-      S.sealPos=S.sealInit.slice(); sfx.click(); draw();
+      S.sealPos=S.sealInit.slice();sfx.click();draw();
       toast("三环回到最初的偏移。重新算一算再转。");
     }},
     {label:"先离开"}
@@ -1248,57 +1577,56 @@ function openSeal(){
   draw();
 }
 
-/* ---------- 提示：三级递进，星语按当前状态动态计算 ---------- */
+/* ---------- 星语提示：三级递进，按当前状态动态计算 ---------- */
 function currentStep(){
   const f=S.flags;
-  if(!f.cabinet) return "cabinet";
-  if(!f.lens) return "lens";
-  if(!f.coffer) return "coffer";
-  if(!f.clock) return "clock";
-  if(!f.starDoor) return "stardoor";
-  if(!f.seal) return "seal";
-  return "done";
+  if(!f.cabinet)return"cabinet";
+  if(!f.lens)return"lens";
+  if(!f.coffer)return"coffer";
+  if(!f.clock)return"clock";
+  if(!f.starDoor)return"stardoor";
+  if(!f.seal)return"seal";
+  return"done";
 }
 function hintText(step,level){
   const A=S.answers;
   const H={
     cabinet:["钥匙和锁都在同一间房里。先搜书桌，再看药柜。",
-             "书桌抽屉里有黄铜钥匙；拿着它点上锁药柜。",
-             "去炼金书房：点书桌抽屉拿钥匙，再点药柜。"],
+      "书桌抽屉里有黄铜钥匙；拿着它点上锁药柜。",
+      "去炼金书房：点书桌抽屉拿钥匙，再点药柜。"],
     lens:["紫晶蒙了灰，望远镜用不了。想想什么能擦亮它。",
-          "月光拭布在书房桌边；拭布 + 紫晶可以合成。",
-          "拿到拭布后，点选任意一件材料，按道具栏旁的「合成」。"],
+      "月光拭布在书房桌边；拭布 + 紫晶可以合成。",
+      "拿到拭布后，点选任意一件材料，按道具栏旁的「合成」。"],
     coffer:["密码不在房间里，在天上。望远镜是干什么用的？",
-            "装上星镜点望远镜，数三组亮星；三数之和可验算。",
-            `星语直说：密码是 ${A.code.join(" - ")}，和为 ${A.codeSum}。`],
+      "装上星镜点望远镜，数三组亮星；三数之和可验算。",
+      `星语直说：密码是 ${A.code.join(" - ")}，和为 ${A.codeSum}。`],
     clock:["齿轮归位只是第一步，钟还要停在对的时刻。手记写了什么？",
-           "齿轮装进天文钟后校准双针；目标时刻在药柜手记与线索里。",
-           `星语直说：校准到 ${A.clockHour}:${String(A.clockMinute).padStart(2,"0")}，再敲响报时。`],
+      "齿轮装进天文钟后校准双针；目标时刻在药柜手记与线索里。",
+      `星语直说：校准到 ${clockText()}，再敲响报时。`],
     stardoor:["四象的顺序不在门上，在画里。",
-              "看星图大厅的《星轨四象》，按画中从左到右的顺序触碰。",
-              "星语直说：顺序是 "+A.symbolOrder.map(s=>SYMBOLS.find(x=>x.id===s).name).join(" → ")+"。"],
-    seal:["三环相牵，蛮干只会越转越乱。月窗上刻着规则。",
-          "转一环会带动下一环。先想清楚每环总共需要被带动几次（mod 5）。",
-          (()=>{const s=sealSolution(S.sealPos);
-            return `星语按当前状态算好：外环转 ${s[0]} 次、中环转 ${s[1]} 次、内环转 ${s[2]} 次（顺序不限），三环即归零。`;})()],
+      "看星图大厅的《星轨四象》，按画中从左到右的顺序触碰。",
+      "星语直说：顺序是 "+A.symbolOrder.map(s=>SYMBOLS.find(x=>x.id===s).name).join(" → ")+"。"],
+    seal:["三环相牵，蛮干只会越转越乱。月窗上刻着规则，守夜鸮也提醒过你。",
+      "转一环会带动下一环。先想清楚每环总共需要被带动几次（mod 5）。",
+      (()=>{const s=sealSolution(S.sealPos);
+        return `星语按当前状态算好：外环转 ${s[0]} 次、中环转 ${s[1]} 次、内环转 ${s[2]} 次（顺序不限），三环即归零。`;})()],
     done:["门已经开了，迎着晨光走出去吧。","点逃生门。","点逃生门。"]
   };
   return H[step][Math.min(level,2)];
 }
 $("#btn-hint").onclick=()=>{
-  if(S.over) return;
+  if(S.over)return;
   const now=Date.now();
   if(now<S.hintCooldownUntil){
     toast(`星语需要喘口气——${Math.ceil((S.hintCooldownUntil-now)/1000)} 秒后再问。`);
     return;
   }
-  if(S.hintsLeft<=0){ toast("提示次数用完了。线索记录里也许有你漏看的。"); return; }
-  const step=currentStep();
-  const level=S.hintLevel[step]||0;
+  if(S.hintsLeft<=0){toast("提示次数用完了。线索记录里也许有你漏看的。");return;}
+  const step=currentStep(),level=S.hintLevel[step]||0;
   S.hintLevel[step]=level+1;
-  S.hintsLeft--; S.hintsUsed++;
+  S.hintsLeft--;S.hintsUsed++;
   S.hintCooldownUntil=now+20000;
-  sfx.click(); updateHUD();
+  sfx.click();updateHUD();
   openModal(`星语提示 · 第 ${Math.min(level+1,3)} 级`,
     `<p>${esc(hintText(step,level))}</p>
      <p style="font-size:13px">剩余提示 ${S.hintsLeft} 次 · 每次提示扣分，星语冷却 20 秒。</p>`);
@@ -1307,29 +1635,28 @@ $("#btn-log").onclick=()=>{
   sfx.click();
   openModal("线索记录",
     S.clues.length
-      ? S.clues.map(c=>`<div class="log-item">${esc(c)}</div>`).join("")
-      : "<p>还没有记录到线索。去房间里四处看看吧——画作、手记、刻字都算。</p>");
+      ?S.clues.map(c=>`<div class="log-item ${esc(c.kind)}">${esc(c.text)}</div>`).join("")
+      :"<p>还没有记录到线索。去房间里四处看看吧——画作、手记、刻字都算。</p>");
 };
 
 /* ---------- 计时 / 开始 / 结算 ---------- */
-let timerId=null, lastTick=0;
+let timerId=null,lastTick=0;
 function startTimer(){
-  stopTimer(); lastTick=Date.now();
+  stopTimer();lastTick=Date.now();
   timerId=setInterval(()=>{
-    const now=Date.now(), dt=(now-lastTick)/1000; lastTick=now;
-    if(S.paused||S.over||modalOpen()) return;   // 弹窗阅读时冻结计时
+    const now=Date.now(),dt=(now-lastTick)/1000;lastTick=now;
+    if(S.paused||S.over||modalOpen())return;
     S.timeLeft-=dt;
-    if(S.timeLeft<=60 && S.timeLeft+dt>60) toast("⏳ 只剩一分钟——天快亮了！");
-    if(S.timeLeft<=0){ S.timeLeft=0; updateHUD(); finishGame(false); return; }
+    if(S.timeLeft<=60&&S.timeLeft+dt>60)toast("⏳ 只剩一分钟——天快亮了！");
+    if(S.timeLeft<=0){S.timeLeft=0;updateHUD();finishGame(false);return;}
     updateHUD();
   },250);
 }
-function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
-
-function bestKey(){ return "clocktower-best-"+S.diff; }
-function loadBest(){
-  try{ return JSON.parse(localStorage.getItem(bestKey())||"null"); }
-  catch(e){ return null; }
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function bestKey(k){return"clocktower-best-"+(k||S.diff);}
+function loadBest(k){
+  try{return JSON.parse(localStorage.getItem(bestKey(k))||"null");}
+  catch(e){return null;}
 }
 function saveBest(sc){
   try{
@@ -1337,21 +1664,17 @@ function saveBest(sc){
     if(!prev||sc>prev.score)
       localStorage.setItem(bestKey(),JSON.stringify({score:sc,when:Date.now()}));
     return prev;
-  }catch(e){ return null; }
+  }catch(e){return null;}
 }
-function showBestLine(){
-  const parts=Object.keys(DIFFS).map(k=>{
-    try{
-      const b=JSON.parse(localStorage.getItem("clocktower-best-"+k)||"null");
-      return b?`${DIFFS[k].label}最佳 ${b.score}`:null;
-    }catch(e){ return null; }
-  }).filter(Boolean);
-  $("#best-line").textContent=parts.length?"🏆 "+parts.join(" · "):"尚无纪录——今晚来创造一个。";
+function showBestGrid(){
+  $("#best-grid").innerHTML=Object.keys(DIFFS).map(k=>{
+    const b=loadBest(k);
+    return `<div class="best-cell">${DIFFS[k].label}最佳<b>${b?b.score:"—"}</b></div>`;
+  }).join("");
 }
-
 let chosenDiff="normal";
 $$(".diff").forEach(b=>b.onclick=()=>{
-  chosenDiff=b.dataset.diff; sfx.click();
+  chosenDiff=b.dataset.diff;sfx.click();
   $$(".diff").forEach(x=>{
     x.classList.toggle("sel",x===b);
     x.setAttribute("aria-checked",x===b?"true":"false");
@@ -1359,51 +1682,57 @@ $$(".diff").forEach(b=>b.onclick=()=>{
 });
 function startGame(){
   S=freshState(chosenDiff);
-  S.sealPos=S.answers.seal.slice();
-  S.sealInit=S.answers.seal.slice();
+  $("#door-glow").classList.remove("on");
   $("#screen-menu").classList.remove("on");
   $("#screen-game").classList.add("on");
-  renderRoom(); renderInventory(); startTimer();
+  renderRoom();renderInventory();startTimer();
   openModal("星轨遗书",
     `<p>门在身后落锁，烛光轻轻晃了晃。桌上压着天文师的遗书：</p>
-     <div class="clue">「星星记得路，钟声记得时间。<br>六道机关，环环相扣。天亮之前，推开天台的门。」</div>
-     <p>你站在<b>炼金书房</b>里。先搜一搜书桌吧——发着暖光的物件值得留意。</p>`,
+     <div class="clue">「星星记得路，钟声记得时间。<br>
+     六道机关，环环相扣。天亮之前，推开天台的门。」</div>
+     <p>你站在<b>炼金书房</b>里。先搜一搜书桌吧——发着暖光的物件值得留意。
+     三间房用两侧按钮或 Q/E 切换。</p>`,
     [{label:"开始探索",primary:true}]);
 }
-$("#btn-start").onclick=()=>{ sfx.unlock(); startGame(); };
-
+$("#btn-start").onclick=()=>{sfx.unlock();startGame();};
 function rankOf(sc,escaped){
-  if(!escaped) return {grade:"—",word:"天亮了，钟楼重新安静下来"};
-  if(sc>=3450) return {grade:"S",word:"星轨守夜人 · 传说级逃脱"};
-  if(sc>=2950) return {grade:"A",word:"从容不迫，星光为你让路"};
-  if(sc>=2300) return {grade:"B",word:"有惊无险，晨光正好"};
-  return {grade:"C",word:"跌跌撞撞，但终究出来了"};
+  if(!escaped)return{grade:"—",word:"天亮了，钟楼重新安静下来"};
+  if(sc>=3450)return{grade:"S",word:"星轨守夜人 · 传说级逃脱"};
+  if(sc>=2950)return{grade:"A",word:"从容不迫，星光为你让路"};
+  if(sc>=2300)return{grade:"B",word:"有惊无险，晨光正好"};
+  return{grade:"C",word:"跌跌撞撞，但终究出来了"};
 }
 function finishGame(escaped){
-  if(S.over) return;
-  S.over=true; S.flags.escaped=escaped; stopTimer();
+  if(S.over)return;
+  S.over=true;S.flags.escaped=escaped;stopTimer();
   const used=Math.round((Date.now()-S.startedAt)/1000);
-  const sc=score(), prev=escaped?saveBest(sc):loadBest();
+  const sc=score(),prev=escaped?saveBest(sc):loadBest();
   const rank=rankOf(sc,escaped);
-  if(escaped){ sfx.win(); burst(50,40); setTimeout(()=>burst(30,55),260); setTimeout(()=>burst(70,55),520); }
+  if(escaped){sfx.win();burst(50,38);
+    setTimeout(()=>burst(28,55),260);setTimeout(()=>burst(72,55),520);
+    setTimeout(()=>burst(50,62),780);}
   else sfx.error();
-  renderRoom(); updateHUD();
-  const gap=prev&&escaped&&prev.score>sc?`<p>距${DIFFS[S.diff].label}难度最高纪录还差 <b>${prev.score-sc}</b> 分。</p>`:"";
+  renderRoom();updateHUD();
+  const gap=prev&&escaped&&prev.score>sc
+    ?`<p style="text-align:center">距${DIFFS[S.diff].label}难度最高纪录还差 <b>${prev.score-sc}</b> 分。</p>`:"";
   const isRecord=escaped&&(!prev||sc>prev.score);
   openModal(escaped?"🌅 逃脱成功":"🌫 天亮了",
     `<div class="result-badge"><svg viewBox="0 0 140 140">
        ${escaped?`<g class="dawn-spin">${Array.from({length:12},(_,i)=>
-         `<path d="M70 6 L76 34 L64 34 Z" fill="#f2b755" opacity=".75" transform="rotate(${i*30} 70 70)"/>`).join("")}</g>`:""}
-       <circle cx="70" cy="70" r="46" fill="${escaped?"#fbf4e4":"#e8d5c4"}" stroke="${escaped?"#b98234":"#b8444b"}" stroke-width="5"/>
-       <text x="70" y="90" font-size="52" font-weight="800" text-anchor="middle"
-         fill="${escaped?"#1f6468":"#9c2d34"}" font-family="Georgia,serif">${rank.grade}</text>
+         `<path d="M70 4 L77 34 L63 34 Z" fill="#f2b755" opacity=".8" transform="rotate(${i*30} 70 70)"/>`).join("")}</g>`:""}
+       <circle cx="70" cy="70" r="47" fill="${escaped?"#fbf4e4":"#e8d5c4"}"
+         stroke="${escaped?"#b98234":"#b8444b"}" stroke-width="5"/>
+       <circle cx="70" cy="70" r="39" fill="none" stroke="${escaped?"#cbb28a":"#c9a08a"}"
+         stroke-width="2" stroke-dasharray="3 5"/>
+       <text x="70" y="91" font-size="52" font-weight="800" text-anchor="middle"
+         fill="${escaped?"#164447":"#9c2d34"}" font-family="Georgia,serif">${rank.grade}</text>
      </svg></div>
-     <p style="text-align:center;font-family:var(--serif);font-size:17px;color:var(--ink)">${rank.word}</p>
+     <p style="text-align:center;font-family:var(--serif);font-size:17.5px;color:var(--ink)">${rank.word}</p>
      ${isRecord?'<p style="text-align:center"><b>🏆 新纪录！</b></p>':""}${gap}
      <div class="stat-grid">
        <div class="stat"><b>${sc}</b><span>最终分数（${DIFFS[S.diff].label}）</span></div>
        <div class="stat"><b>${solvedCount()} / 6</b><span>解开的机关</span></div>
-       <div class="stat"><b>${fmtTime(used)}</b><span>用时</span></div>
+       <div class="stat"><b>${fmtTime(used)}</b><span>用时 · 剩余 ${fmtTime(S.timeLeft)}</span></div>
        <div class="stat"><b>${S.hintsUsed} 次 · 失误 ${S.mistakes}</b><span>提示与失误</span></div>
      </div>
      <p style="text-align:center;font-size:13px">每局的密码、时刻、四象顺序与三环初态都会重新随机。</p>`,
@@ -1413,7 +1742,7 @@ function finishGame(escaped){
       {label:"回到菜单",onClick:()=>{
         $("#screen-game").classList.remove("on");
         $("#screen-menu").classList.add("on");
-        showBestLine();
+        showBestGrid();
       }}
     ]);
 }
@@ -1426,43 +1755,62 @@ function copyResult(sc,grade,escaped){
 }
 function fallbackCopy(text,done){
   const ta=document.createElement("textarea");
-  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
-  document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); done(); }
-  catch(e){ toast("复制失败，成绩是："+esc(text)); }
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done();}
+  catch(e){toast("复制失败，成绩是："+esc(text));}
   ta.remove();
 }
 
-/* ---------- 暂停 / 帮助 / 静音 ---------- */
+/* ---------- 暂停 / 玩法 / 键位 / 声音 ---------- */
 function pauseGame(){
-  if(S.over) return;
+  if(S.over)return;
   S.paused=true;
   openModal("暂停",
-    `<p>烛光静止，沙漏停住。剩余时间 <b>${fmtTime(S.timeLeft)}</b>，机关进度 ${solvedCount()}/6。</p>`,
+    `<p>烛光静止，沙漏停住。剩余时间 <b>${fmtTime(S.timeLeft)}</b>，
+     机关进度 ${solvedCount()}/6，当前分数 ${score()}。</p>
+     <p style="font-size:13.5px">${objectiveText().replace(/<\/?b>/g,"")}</p>`,
     [
       {label:"继续探索",primary:true,onClick:()=>{S.paused=false;}},
       {label:"重新开始",onClick:()=>{S.paused=false;startGame();}},
       {label:"回到菜单",onClick:()=>{
-        S.paused=false; stopTimer();
+        S.paused=false;stopTimer();
         $("#screen-game").classList.remove("on");
-        $("#screen-menu").classList.add("on"); showBestLine();
+        $("#screen-menu").classList.add("on");showBestGrid();
       }}
     ]);
-  modalOnClose=()=>{ S.paused=false; };
+  modalOnClose=()=>{S.paused=false;};
 }
-$("#btn-pause").onclick=()=>{ sfx.click(); pauseGame(); };
+$("#btn-pause").onclick=()=>{sfx.click();pauseGame();};
 function helpModal(){
   openModal("玩法",
     `<p><b>目标：</b>在天亮（计时结束）前解开六道机关，推开天台逃生门。</p>
-     <p><b>探索：</b>点击房间里的物件调查；顶部按钮或键盘 Q/E 在三间房之间移动。
-     发着暖光的物件是当前的关键线索。</p>
-     <p><b>道具：</b>点选道具看说明；两件材料齐了可按「合成」。</p>
+     <p><b>探索：</b>点击房间里的物件调查；两侧按钮或键盘 Q/E 在三间房之间移动。
+     发着暖光、带虚线框的物件是当前的关键线索，悬停会显示名称。</p>
+     <p><b>道具：</b>点选道具看说明（双击放大查看）；两件材料齐了，
+     「合成」按钮会发光提醒。</p>
      <p><b>谜题链：</b>钥匙→药柜→合成星镜→观星得密码→铁盒取齿轮→校时得印芯→
-     四象星门得钥匙→联动三环开门。每局答案随机，线索永远与答案一致。</p>
-     <p><b>提示：</b>H 键星语三级递进（扣分、20 秒冷却）；L 键查看线索记录。
-     阅读弹窗时计时冻结，静音也能通关——关键信息都有文字说明。</p>`);
+     四象星门得钥匙→联动三环开门。每局答案随机，线索永远与答案一致，
+     铁盒还有校验和帮你验算。</p>
+     <p><b>提示：</b>H 键星语三级递进（扣分、20 秒冷却），第三级会直接给出
+     当前状态的解法；L 键查看线索记录。阅读弹窗时计时冻结，
+     静音也能通关——关键信息都有文字说明。</p>`);
 }
-$("#btn-help").onclick=()=>{ sfx.click(); helpModal(); };
+$("#btn-help").onclick=()=>{sfx.click();helpModal();};
+function keysModal(){
+  openModal("操作键位",
+    `<table class="keys-table">
+     <tr><td>鼠标 / 触摸</td><td>点击物件探索、点选道具</td></tr>
+     <tr><td>Q / E</td><td>前往左侧 / 右侧房间</td></tr>
+     <tr><td>1 – 5</td><td>快速触发当前房间第 N 个物件</td></tr>
+     <tr><td>H</td><td>星语提示（三级递进）</td></tr>
+     <tr><td>L</td><td>线索记录</td></tr>
+     <tr><td>M</td><td>静音 / 取消静音</td></tr>
+     <tr><td>Esc</td><td>关闭弹窗 / 暂停</td></tr>
+     <tr><td>Tab</td><td>在按钮与物件之间移动焦点</td></tr>
+     </table>`);
+}
+$("#btn-keys").onclick=()=>{sfx.click();keysModal();};
 function setMuted(v){
   muted=v;
   $("#btn-mute").textContent=v?"🔇":"🔊";
@@ -1471,56 +1819,60 @@ function setMuted(v){
   bs.textContent=v?"声音：关":"声音：开";
   bs.setAttribute("aria-pressed",String(!v));
 }
-$("#btn-mute").onclick=()=>{ setMuted(!muted); if(!muted) sfx.click(); };
-$("#btn-sound").onclick=()=>{ setMuted(!muted); if(!muted) sfx.click(); };
+$("#btn-mute").onclick=()=>{setMuted(!muted);if(!muted)sfx.click();};
+$("#btn-sound").onclick=()=>{setMuted(!muted);if(!muted)sfx.click();};
+$("#vol").addEventListener("input",e=>{
+  volume=clamp(+e.target.value/100,0,1);
+  if(volume>0&&muted)setMuted(false);
+});
 
 /* ---------- 键盘 ---------- */
 document.addEventListener("keydown",e=>{
   const inGame=$("#screen-game").classList.contains("on");
   if(e.key==="Escape"){
-    if(modalOpen()) closeModal();
-    else if(inGame) pauseGame();
+    if(modalOpen())closeModal();
+    else if(inGame)pauseGame();
     return;
   }
-  if(!inGame||S.over||modalOpen()) return;
+  if(!inGame||S.over||modalOpen())return;
   const idx=ROOMS.findIndex(r=>r.id===S.room);
-  if(e.key==="q"||e.key==="Q") switchRoom(ROOMS[(idx+2)%3].id);
-  else if(e.key==="e"||e.key==="E") switchRoom(ROOMS[(idx+1)%3].id);
-  else if(e.key==="h"||e.key==="H") $("#btn-hint").click();
-  else if(e.key==="l"||e.key==="L") $("#btn-log").click();
-  else if(e.key==="m"||e.key==="M") setMuted(!muted);
-  else if(/^[1-9]$/.test(e.key)&&!modalOpen()){
-    const spots=HOTSPOTS[S.room], h=spots[+e.key-1];
-    if(h){ rippleAt(h.x+h.w/2,h.y+h.h/2); interact(h.id,h); }
+  if(e.key==="q"||e.key==="Q")switchRoom(ROOMS[(idx+2)%3].id);
+  else if(e.key==="e"||e.key==="E")switchRoom(ROOMS[(idx+1)%3].id);
+  else if(e.key==="h"||e.key==="H")$("#btn-hint").click();
+  else if(e.key==="l"||e.key==="L")$("#btn-log").click();
+  else if(e.key==="m"||e.key==="M")setMuted(!muted);
+  else if(/^[1-9]$/.test(e.key)){
+    const h=HOTSPOTS[S.room][+e.key-1];
+    if(h){rippleAt(h.x+h.w/2,h.y+h.h/2);interact(h.id,h);}
   }
 });
-document.addEventListener("visibilitychange",()=>{ lastTick=Date.now(); });
+document.addEventListener("visibilitychange",()=>{lastTick=Date.now();});
 
 /* ---------- 背景星尘 ---------- */
 (function starfield(){
-  const cv=$("#stars"), ctx=cv.getContext("2d");
+  const cv=$("#stars"),ctx=cv.getContext("2d");
   let stars=[];
   function resize(){
-    cv.width=innerWidth; cv.height=innerHeight;
-    stars=Array.from({length:Math.min(160,innerWidth/8)},()=>({
+    cv.width=innerWidth;cv.height=innerHeight;
+    stars=Array.from({length:Math.min(170,innerWidth/8)},()=>({
       x:Math.random()*cv.width,y:Math.random()*cv.height,
       r:Math.random()*1.6+.4,p:Math.random()*Math.PI*2}));
   }
-  resize(); addEventListener("resize",resize);
-  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  resize();addEventListener("resize",resize);
   (function draw(t){
     ctx.clearRect(0,0,cv.width,cv.height);
     stars.forEach(s=>{
-      const a=reduced?.7:.35+.55*Math.abs(Math.sin(t/1400+s.p));
-      ctx.globalAlpha=a; ctx.fillStyle="#ffe9b0";
-      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=REDUCED?.7:.35+.55*Math.abs(Math.sin(t/1400+s.p));
+      ctx.fillStyle="#ffe9b0";
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
     });
     ctx.globalAlpha=1;
-    if(!reduced) requestAnimationFrame(draw);
+    if(!REDUCED)requestAnimationFrame(draw);
   })(0);
 })();
 
-showBestLine();
+showBestGrid();
+renderInventory();
 </script>
 </body>
 </html>
